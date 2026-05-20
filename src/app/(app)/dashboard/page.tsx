@@ -214,7 +214,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-gray-900">{ap.plot.name}</p>
-                    <p className="text-xs text-gray-400">{ap.plot.sector.name}</p>
+                    <p className="text-xs text-gray-400">{ap.plot?.sector?.name}</p>
                   </div>
                   {ap.plot.areaHectares > 0 && (
                     <span className="ml-auto shrink-0 text-xs text-gray-400">
