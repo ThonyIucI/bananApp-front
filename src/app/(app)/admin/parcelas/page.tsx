@@ -15,6 +15,7 @@ import { PlotFormModal } from '@/modules/plots/components/PlotFormModal';
 import { PlotDetailPanel } from '@/modules/plots/components/PlotDetailPanel';
 import { RowActions } from '@/@common/components/RowActions';
 import type { PlotResponse } from '@/modules/plots/services/plot.service';
+import { Button } from '@/components/ui/button';
 
 /** Plot list page — admin and independent_farmer can create plots; member sees assigned plots (read-only). */
 const ParcelasPage = () => {
@@ -74,11 +75,13 @@ const ParcelasPage = () => {
         subPlotsQuantity: 0,
         sector: {
           id: up.plot.sector.id,
-          name: up.plot.sector.name,
+          name: up.plot?.sector?.name,
           cooperative: { id: '', name: '' },
         },
         ownerUser: { id: '', fullName: '—', email: '' },
         workerUser: null,
+        latitude: null,
+        longitude: null,
         createdAt: up.assignedAt,
       }));
 
@@ -161,13 +164,13 @@ const ParcelasPage = () => {
             </p>
           </div>
           {canCreatePlot && (
-            <button
+            <Button
               onClick={openCreate}
-              className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#27ae60] px-4 py-2 text-sm font-medium text-white shadow-sm transition-[transform,background-color] duration-160 ease-out hover:bg-[#219a52] active:scale-[0.97]"
-            >
+              size={'lg'}
+          >
               <Plus className="h-4 w-4" />
               Crear parcela
-            </button>
+            </Button>
           )}
         </div>
 
@@ -301,6 +304,7 @@ const ParcelasPage = () => {
           onDelete={() => {
             if (canCreatePlot) handleDelete(detail);
           }}
+          onPlotUpdated={handleSaved}
         />
       )}
 

@@ -77,7 +77,7 @@ export const BundlingFormModal = ({
 
   const plotOptions: IOption[] = plots.map((p) => ({
     value: p.plot.id,
-    label: `${p.plot.name} — ${p.plot.sector.name}`,
+    label: `${p.plot.name} — ${p.plot?.sector?.name}`,
   }));
   const userOptions: IOption[] = users.map((u) => ({ value: u.id, label: u.fullName }));
 

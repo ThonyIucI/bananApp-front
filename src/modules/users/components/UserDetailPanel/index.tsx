@@ -136,7 +136,7 @@ export const UserDetailPanel = ({ user, onClose, onUpdated }: UserDetailPanelPro
                 >
                   <MapPin className="h-2.5 w-2.5 text-[#27ae60]" />
                   {up.plot.name}
-                  <span className="text-gray-400">· {up.plot.sector.name}</span>
+                  <span className="text-gray-400">· {up.plot?.sector?.name}</span>
                 </span>
               ))}
             </div>

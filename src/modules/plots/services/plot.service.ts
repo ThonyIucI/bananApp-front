@@ -26,6 +26,8 @@ export interface PlotResponse {
   name: string;
   areaHectares: number;
   cadastralCode: string | null;
+  latitude: number | null;
+  longitude: number | null;
   /** Available when loaded from the list endpoint. */
   subPlotsQuantity?: number;
   /** Available when loaded from the detail endpoint. */
@@ -59,6 +61,8 @@ export interface CreatePlotPayload {
   workerUserId?: string;
   areaHectares: number;
   cadastralCode?: string;
+  latitude: number;
+  longitude: number;
   subPlots?: SubPlotPayload[];
 }
 
@@ -69,6 +73,8 @@ export interface UpdatePlotPayload {
   workerUserId?: string | null;
   areaHectares?: number;
   cadastralCode?: string | null;
+  latitude?: number;
+  longitude?: number;
   subPlots?: SubPlotPayload[];
 }
 

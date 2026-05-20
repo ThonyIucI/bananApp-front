@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DetailPanel } from '@/@common/components/DetailPanel';
 import { formatDate } from '@/@common/utils/date';
+import { PlotLocationSection } from './PlotLocationSection';
 import type { PlotResponse } from '../../services/plot.service';
 
 interface PlotDetailPanelProps {
@@ -14,13 +15,14 @@ interface PlotDetailPanelProps {
   /** When false, hides the edit/delete action buttons. Defaults to true. */
   // TODO: validate permissions individually when refactor roles and permissions
   canEdit?: boolean;
+  onPlotUpdated?: (plot: PlotResponse) => void;
 }
 
 /** Slide-in panel showing full plot info and internal subPlots. */
-export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = true }: PlotDetailPanelProps) => (
+export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = true, onPlotUpdated }: PlotDetailPanelProps) => (
   <DetailPanel
     title={plot.name}
-    subtitle={plot.sector.name}
+    subtitle={plot?.sector?.name ?? '-'}
     onClose={onClose}
     headerActions={
       canEdit ? (
@@ -45,7 +47,7 @@ export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = tru
     <div className="space-y-4">
       <div className="divide-y divide-gray-50 rounded-2xl border border-gray-100">
         {([
-          { label: 'Sector', value: plot.sector.name },
+          { label: 'Sector', value: plot?.sector?.name },
           { label: 'Cooperativa', value: plot.sector?.cooperative?.name },
           { label: 'Propietario', value: plot.ownerUser?.fullName },
           ...(plot.workerUser ? [{ label: 'Arrendatario', value: plot.workerUser.fullName }] : []),
@@ -59,6 +61,8 @@ export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = tru
           </div>
         ))}
       </div>
+
+      <PlotLocationSection plot={plot} canEdit={canEdit} onPlotUpdated={onPlotUpdated} />
 
       {(plot.subPlots ?? []).length > 0 && (
         <div>

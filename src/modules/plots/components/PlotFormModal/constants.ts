@@ -12,6 +12,8 @@ export interface PlotFormValues {
     workerUserId: string;
     areaHectares: string;
     cadastralCode: string;
+    latitude: string;
+    longitude: string;
     subPlots: SubPlotRow[];
 }
 
@@ -22,5 +24,7 @@ export const PLOT_FORM_DEFAULT_VALUES: PlotFormValues = {
     workerUserId: '',
     areaHectares: '',
     cadastralCode: '',
+    latitude: '',
+    longitude: '',
     subPlots: [],
 };

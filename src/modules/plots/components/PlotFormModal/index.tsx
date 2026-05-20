@@ -7,12 +7,15 @@ import { useCreatePlot } from '../../hooks/useCreatePlot';
 import { useUpdatePlot } from '../../hooks/useUpdatePlot';
 import { useGetPlot } from '../../hooks/useGetPlot';
 import { useBoolean } from '@/@common/hooks/useBoolean';
+import { useGeolocation, EGeolocationStatus } from '@/@common/hooks/useGeolocation';
+import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { Modal } from '@/@common/components/modals/Modal';
 import { ConfirmCloseDialog } from '@/@common/components/modals/ConfirmCloseDialog';
 import { Input } from '@/@common/components/form/Input';
 import { Select } from '@/@common/components/form/Select';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { PlotLocationField } from './PlotLocationField';
 import type { IOption } from '@/@common/types/IOption';
 import type { SectorResponse } from '@/modules/sectors/services/sector.service';
 import type { UserResponse } from '@/modules/users/services/user.service';
@@ -48,11 +51,12 @@ export const PlotFormModal = ({
   const { handler: createPlot, loading: creating } = useCreatePlot();
   const { handler: updatePlot, loading: updating } = useUpdatePlot();
   const { handler: fetchFullPlot, loading: fetching } = useGetPlot();
+  const { user } = useAuthContext();
+  const Geo = useGeolocation();
   const showSubPlots = useBoolean();
   const showConfirmClose = useBoolean();
 
   const isSaving = creating || updating;
-console.log(isSaving);
 
   const sectorOptions = useMemo(() =>
     sectors.map((s) => ({ value: s.id, label: s.name })), [sectors]);
@@ -64,6 +68,7 @@ console.log(isSaving);
     register,
     handleSubmit,
     reset,
+    setValue,
     control,
     formState: { errors, isDirty },
   } = useForm<PlotFormValues>({ defaultValues: PLOT_FORM_DEFAULT_VALUES });
@@ -87,11 +92,13 @@ console.log(isSaving);
 
           reset({
             name: fullData.name,
-            sectorId: fullData.sector.id,
+            sectorId: fullData.sector?.id,
             ownerUserId: fullData.ownerUser.id,
             workerUserId: fullData.workerUser?.id ?? '',
             areaHectares: String(fullData.areaHectares),
             cadastralCode: fullData.cadastralCode ?? '',
+            latitude: '',
+            longitude: '',
             subPlots: (fullData.subPlots ?? []).map((m) => ({
               id: m.id,
               name: m.name,
@@ -104,14 +111,23 @@ console.log(isSaving);
         showSubPlots.off();
         reset({
           ...PLOT_FORM_DEFAULT_VALUES,
+          name: `Parcela de ${user?.firstName ?? ''}`,
           sectorId: defaultSectorId ?? '',
           ownerUserId: isIndependentFarmer ? (currentUserId ?? '') : '',
         });
+        Geo.request();
       }
     };
 
     loadFormData();
   }, [open, plot?.id, reset]);
+
+  useEffect(() => {
+    if (Geo.status === EGeolocationStatus.SUCCESS && Geo.coords) {
+      setValue('latitude', String(Geo.coords.latitude));
+      setValue('longitude', String(Geo.coords.longitude));
+    }
+  }, [Geo.status, Geo.coords]);
 
   const tryClose = () => {
     if (isDirty) {
@@ -149,6 +165,8 @@ console.log(isSaving);
           ...commonData,
           workerUserId: commonData.workerUserId ?? undefined,
           cadastralCode: commonData.cadastralCode ?? undefined,
+          latitude: parseFloat(v.latitude),
+          longitude: parseFloat(v.longitude),
         });
 
     if (result) {
@@ -169,16 +187,18 @@ console.log(isSaving);
               variant="outline"
               onClick={tryClose}
               disabled={isSaving || fetching}
-              className="flex-1 sm:flex-none h-11 sm:h-9 sm:px-4"
+              className="flex-1 sm:flex-none sm:px-4"
+              size='lg'
             >
               Cancelar
             </Button>
             <Button
               type="submit"
               form="plot-form"
-              disabled={isSaving || fetching}
+              disabled={isSaving || fetching || (!isEdit && Geo.status !== EGeolocationStatus.SUCCESS)}
               isLoading={isSaving}
-              className="flex-1 sm:flex-none h-11 sm:h-9 sm:px-4"
+              className="flex-1 sm:flex-none sm:px-4"
+              size='lg'
             >
               {isEdit ? 'Guardar cambios' : 'Crear parcela'}
             </Button>
@@ -198,6 +218,22 @@ console.log(isSaving);
             error={errors.name?.message}
             {...register('name', { required: 'Campo requerido', minLength: { value: 2, message: 'Mínimo 2 caracteres' } })}
           />
+
+          {!isEdit && (
+            <>
+              <PlotLocationField geo={Geo} />
+              <input
+                type="hidden"
+                {...register('latitude', {
+                  validate: (v) => !!v || 'Captura tu ubicación GPS para continuar',
+                })}
+              />
+              <input type="hidden" {...register('longitude')} />
+              {errors.latitude && (
+                <p className="text-xs text-red-500">{errors.latitude.message}</p>
+              )}
+            </>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {!isIndependentFarmer && (
