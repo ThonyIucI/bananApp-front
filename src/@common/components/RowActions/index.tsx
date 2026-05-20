@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from 'lucide-react';
 import { MoreVertical } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,10 +51,12 @@ export const RowActions = ({ actions }: RowActionsProps) => {
 
       {menuActions.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button type="button" variant="ghost" size="icon" title="Más acciones">
-              <MoreVertical />
-            </Button>
+          <DropdownMenuTrigger
+            type="button"
+            title="Más acciones"
+            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+          >
+            <MoreVertical />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {menuActions.map((action, i) => {
