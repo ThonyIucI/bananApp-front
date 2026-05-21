@@ -124,8 +124,8 @@ export const PlotFormModal = ({
 
   useEffect(() => {
     if (Geo.status === EGeolocationStatus.SUCCESS && Geo.coords) {
-      setValue('latitude', String(Geo.coords.latitude));
-      setValue('longitude', String(Geo.coords.longitude));
+      setValue('latitude', Geo.coords.latitude.toFixed(6));
+      setValue('longitude', Geo.coords.longitude.toFixed(6));
     }
   }, [Geo.status, Geo.coords]);
 
