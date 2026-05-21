@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin, ScanLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CoordinatesDisplay } from '@/@common/components/CoordinatesDisplay';
 import { useGeolocation, EGeolocationStatus, geolocationErrorLabels } from '@/@common/hooks/useGeolocation';
-import { useConfirmModal } from '@/@common/hooks/useConfirmModal';
+import { useGpsConfirm } from '@/@common/hooks/useGpsConfirm';
 import { useUpdatePlot } from '../../../hooks/useUpdatePlot';
 import type { PlotResponse } from '../../../services/plot.service';
 
@@ -17,26 +17,24 @@ interface PlotLocationSectionProps {
 
 /**
  * Sección del panel de detalle que muestra y permite re-capturar la ubicación GPS de la parcela.
+ * La captura ejecuta un ciclo de muestreo de ~12 segundos para calcular un centroide preciso.
  */
 export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocationSectionProps) => {
   const Geo = useGeolocation();
   const UpdatePlot = useUpdatePlot();
-  const { confirm, dialog } = useConfirmModal();
+  const { confirmGps, gpsDialog } = useGpsConfirm();
 
   useEffect(() => {
     if (Geo.status !== EGeolocationStatus.SUCCESS || !Geo.coords) return;
 
     const applyUpdate = async () => {
-      const currentLat = plot.latitude != null ? plot.latitude.toFixed(6) : 'sin datos';
-      const currentLng = plot.longitude != null ? plot.longitude.toFixed(6) : 'sin datos';
-      const newLat = Geo.coords!.latitude.toFixed(6);
-      const newLng = Geo.coords!.longitude.toFixed(6);
-
-      const ok = await confirm({
-        title: '¿Actualizar la ubicación?',
-        description: `Actual: ${currentLat}, ${currentLng} → Nueva: ${newLat}, ${newLng}`,
-        confirmLabel: 'Actualizar ubicación',
-        variant: 'default',
+      const ok = await confirmGps({
+        currentLat: plot.latitude ?? null,
+        currentLng: plot.longitude ?? null,
+        newLat: Geo.coords!.latitude,
+        newLng: Geo.coords!.longitude,
+        newAccuracy: Geo.coords!.accuracy,
+        sampleCount: Geo.sampleCount,
       });
 
       if (!ok) return;
@@ -52,7 +50,9 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Geo.status]);
 
-  const isCapturing = Geo.status === EGeolocationStatus.LOADING;
+  const isSampling =
+    Geo.status === EGeolocationStatus.LOADING || Geo.status === EGeolocationStatus.SAMPLING;
+  const isUpdating = UpdatePlot.loading;
 
   return (
     <>
@@ -65,6 +65,25 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
           <p className="text-sm text-gray-500">Sin ubicación registrada</p>
         )}
 
+        {Geo.status === EGeolocationStatus.SAMPLING && (
+          <div className="flex flex-col gap-2 rounded-xl border border-dashed border-green-200 bg-green-50 px-4 py-3">
+            <div className="flex items-center gap-2 text-green-700">
+              <ScanLine className="h-4 w-4 shrink-0 animate-pulse" aria-hidden="true" />
+              <span className="text-sm">
+                {Geo.sampleCount > 0
+                  ? `${Geo.sampleCount} muestra${Geo.sampleCount !== 1 ? 's' : ''} válida${Geo.sampleCount !== 1 ? 's' : ''}…`
+                  : 'Filtrando señal GPS…'}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-green-100">
+              <div
+                className="h-full rounded-full bg-green-500 transition-all duration-300"
+                style={{ width: `${Geo.progressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         {Geo.status === EGeolocationStatus.ERROR && (
           <p className="text-xs text-red-500">{geolocationErrorLabels[Geo.error!]}</p>
         )}
@@ -75,8 +94,8 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
             variant="outline"
             size="lg"
             onClick={Geo.request}
-            disabled={isCapturing || UpdatePlot.loading}
-            isLoading={isCapturing || UpdatePlot.loading}
+            disabled={isSampling || isUpdating}
+            isLoading={isSampling || isUpdating}
             className="w-full"
           >
             <MapPin className="mr-2 h-4 w-4" />
@@ -85,7 +104,7 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
         )}
       </div>
 
-      {dialog}
+      {gpsDialog}
     </>
   );
 };
