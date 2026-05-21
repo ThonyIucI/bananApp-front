@@ -40,8 +40,8 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
       if (!ok) return;
 
       const result = await UpdatePlot.handler(plot.id, {
-        latitude: Geo.coords!.latitude,
-        longitude: Geo.coords!.longitude,
+        latitude: parseFloat(Geo.coords!.latitude.toFixed(6)),
+        longitude: parseFloat(Geo.coords!.longitude.toFixed(6)),
       });
       if (result) onPlotUpdated?.(result);
     };
