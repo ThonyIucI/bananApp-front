@@ -28,6 +28,7 @@ export interface PlotResponse {
   cadastralCode: string | null;
   latitude: number | null;
   longitude: number | null;
+  altitude: number | null;
   /** Available when loaded from the list endpoint. */
   subPlotsQuantity?: number;
   /** Available when loaded from the detail endpoint. */
@@ -63,6 +64,7 @@ export interface CreatePlotPayload {
   cadastralCode?: string;
   latitude: number;
   longitude: number;
+  altitude?: number | null;
   subPlots?: SubPlotPayload[];
 }
 
@@ -75,6 +77,7 @@ export interface UpdatePlotPayload {
   cadastralCode?: string | null;
   latitude?: number;
   longitude?: number;
+  altitude?: number | null;
   subPlots?: SubPlotPayload[];
 }
 

@@ -22,7 +22,7 @@ interface PlotDetailPanelProps {
 export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = true, onPlotUpdated }: PlotDetailPanelProps) => (
   <DetailPanel
     title={plot.name}
-    subtitle={plot?.sector?.name ?? '-'}
+    subtitle={plot?.sector?.name}
     onClose={onClose}
     headerActions={
       canEdit ? (
@@ -45,6 +45,8 @@ export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = tru
     }
   >
     <div className="space-y-4">
+      <PlotLocationSection plot={plot} canEdit={canEdit} onPlotUpdated={onPlotUpdated} />
+
       <div className="divide-y divide-gray-50 rounded-2xl border border-gray-100">
         {([
           { label: 'Sector', value: plot?.sector?.name },
@@ -56,13 +58,11 @@ export const PlotDetailPanel = ({ plot, onClose, onEdit, onDelete, canEdit = tru
           { label: 'Registrada', value: formatDate(plot.createdAt) },
         ] as { label: string; value: string }[]).map(({ label, value }) => (
           <div key={label} className="flex items-start justify-between px-4 py-3">
-            <span className="text-xs text-gray-500">{label}</span>
+            <span className="text-sm text-gray-600">{label}</span>
             <span className="ml-4 text-right text-sm font-medium text-gray-900">{value}</span>
           </div>
         ))}
       </div>
-
-      <PlotLocationSection plot={plot} canEdit={canEdit} onPlotUpdated={onPlotUpdated} />
 
       {(plot.subPlots ?? []).length > 0 && (
         <div>

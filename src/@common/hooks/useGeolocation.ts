@@ -19,6 +19,8 @@ export interface TGeolocationCoords {
   latitude: number;
   longitude: number;
   accuracy: number;
+  /** Altitude in meters above WGS84 ellipsoid, null if device does not report it. */
+  altitude: number | null;
 }
 
 export interface TGeolocationState {
@@ -126,10 +128,14 @@ export const useGeolocation = () => {
       const latitude = samples.reduce((sum, s) => sum + s.latitude, 0) / samples.length;
       const longitude = samples.reduce((sum, s) => sum + s.longitude, 0) / samples.length;
       const accuracy = samples.reduce((sum, s) => sum + s.accuracy, 0) / samples.length;
+      const validAltitudes = samples.filter((s) => s.altitude != null).map((s) => s.altitude as number);
+      const altitude = validAltitudes.length > 0
+        ? validAltitudes.reduce((sum, a) => sum + a, 0) / validAltitudes.length
+        : null;
 
       setState({
         status: EGeolocationStatus.SUCCESS,
-        coords: { latitude, longitude, accuracy },
+        coords: { latitude, longitude, accuracy, altitude },
         error: null,
         sampleCount: samples.length,
         progressPct: 100,
@@ -158,6 +164,7 @@ export const useGeolocation = () => {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
             accuracy: position.coords.accuracy,
+            altitude: position.coords.altitude,
           });
           setState((prev) => ({ ...prev, sampleCount: samples.length }));
         }

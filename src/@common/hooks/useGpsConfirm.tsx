@@ -9,6 +9,7 @@ interface GpsConfirmOptions {
   newLat: number;
   newLng: number;
   newAccuracy: number;
+  newAltitude: number | null;
   sampleCount: number;
 }
 
@@ -24,6 +25,7 @@ const CLOSED: GpsDialogState = {
   newLat: 0,
   newLng: 0,
   newAccuracy: 0,
+  newAltitude: null,
   sampleCount: 0,
 };
 
@@ -62,6 +64,7 @@ export const useGpsConfirm = () => {
       newLat={state.newLat}
       newLng={state.newLng}
       newAccuracy={state.newAccuracy}
+      newAltitude={state.newAltitude}
       sampleCount={state.sampleCount}
       onConfirm={handleConfirm}
       onCancel={handleCancel}

@@ -25,10 +25,10 @@ export const DetailPanel = ({ title, subtitle, children, onClose, headerActions 
     <div className="animate-panel-in flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-sm">
       <div className="flex items-center gap-1 border-b border-gray-100 px-4 py-4">
         <Button type="button" variant="ghost" size="icon-sm" onClick={onClose}>
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-8 w-8" />
         </Button>
         <div className="min-w-0 flex-1 pl-1">
-          <p className="truncate text-base font-semibold text-gray-900">{title}</p>
+          <p className="truncate font-semibold text-gray-900 text-2xl">{title}</p>
           {subtitle && <p className="truncate text-xs text-gray-400">{subtitle}</p>}
         </div>
         {headerActions}

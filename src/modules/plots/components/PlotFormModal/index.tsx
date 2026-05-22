@@ -305,7 +305,7 @@ export const PlotFormModal = ({
               })}
             />
             <Input
-              label="Cód. catastral"
+              label="Código"
               placeholder="Ingresa el código"
               isOptional
               {...register('cadastralCode')}

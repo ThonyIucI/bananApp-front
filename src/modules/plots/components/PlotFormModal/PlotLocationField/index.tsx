@@ -69,6 +69,7 @@ export const PlotLocationField = ({ geo }: PlotLocationFieldProps) => {
         latitude={geo.coords!.latitude}
         longitude={geo.coords!.longitude}
         accuracy={geo.coords!.accuracy}
+        altitude={geo.coords!.altitude}
       />
       {geo.sampleCount > 0 && (
         <p className="text-center text-xs text-green-600">

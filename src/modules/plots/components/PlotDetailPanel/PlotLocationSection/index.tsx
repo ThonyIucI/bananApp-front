@@ -34,6 +34,7 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
         newLat: Geo.coords!.latitude,
         newLng: Geo.coords!.longitude,
         newAccuracy: Geo.coords!.accuracy,
+        newAltitude: Geo.coords!.altitude,
         sampleCount: Geo.sampleCount,
       });
 
@@ -42,6 +43,9 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
       const result = await UpdatePlot.handler(plot.id, {
         latitude: parseFloat(Geo.coords!.latitude.toFixed(6)),
         longitude: parseFloat(Geo.coords!.longitude.toFixed(6)),
+        altitude: Geo.coords!.altitude != null
+          ? parseFloat(Geo.coords!.altitude.toFixed(2))
+          : null,
       });
       if (result) onPlotUpdated?.(result);
     };
@@ -57,10 +61,14 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
   return (
     <>
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Ubicación GPS</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-gray-600">Ubicación GPS</p>
 
         {plot.latitude != null && plot.longitude != null ? (
-          <CoordinatesDisplay latitude={plot.latitude} longitude={plot.longitude} />
+          <CoordinatesDisplay
+            latitude={plot.latitude}
+            longitude={plot.longitude}
+            altitude={plot.altitude}
+          />
         ) : (
           <p className="text-sm text-gray-500">Sin ubicación registrada</p>
         )}

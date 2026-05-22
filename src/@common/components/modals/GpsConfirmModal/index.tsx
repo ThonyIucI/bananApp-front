@@ -11,6 +11,7 @@ interface GpsConfirmModalProps {
   newLat: number;
   newLng: number;
   newAccuracy: number;
+  newAltitude: number | null;
   sampleCount: number;
   onConfirm: () => void;
   onCancel: () => void;
@@ -70,6 +71,7 @@ export const GpsConfirmModal = ({
   newLat,
   newLng,
   newAccuracy,
+  newAltitude,
   sampleCount,
   onConfirm,
   onCancel,
@@ -104,11 +106,16 @@ export const GpsConfirmModal = ({
         {/* Coordinate comparison */}
         <div className="space-y-3 px-6 py-5">
 
-          {/* Accuracy + samples badge */}
-          <div className="flex flex-wrap items-center justify-center gap-2 ">
+          {/* Accuracy + altitude + samples badges */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
               Precisión ±{Math.round(newAccuracy)} m
             </span>
+            {newAltitude != null && (
+              <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
+                {Math.round(newAltitude)} m s.n.m.
+              </span>
+            )}
             {sampleCount > 0 && (
               <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600">
                 {sampleCount} muestra{sampleCount !== 1 ? 's' : ''} promediada{sampleCount !== 1 ? 's' : ''}
