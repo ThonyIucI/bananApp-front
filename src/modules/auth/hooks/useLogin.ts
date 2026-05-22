@@ -5,8 +5,8 @@ import { loginRequest, getProfileRequest } from '../services/auth.service';
 import type { LoginFormValues } from '../schemas/login.schema';
 import { useAuthContext } from '../context/auth.context';
 import useRequest from '@/@common/hooks/useRequest';
-import { APP_ROUTES } from '@/@common/constants/routes';
 import type { AuthUser } from '../types/auth.types';
+import { getHomeRoute } from '../utils/route.utils';
 
 const ACCESS_TOKEN_KEY = 'cultiv_at';
 
@@ -28,7 +28,7 @@ export function useLogin() {
       const profile = await getProfileRequest();
 
       setSession(profile, loginResult.accessToken);
-      router.push(APP_ROUTES.DASHBOARD);
+      router.push(getHomeRoute(profile));
       return profile;
     },
   );

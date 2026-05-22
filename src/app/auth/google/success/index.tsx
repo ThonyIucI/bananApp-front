@@ -6,7 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { getProfileRequest } from '@/modules/auth/services/auth.service';
-import { APP_ROUTES, AUTH_ROUTES } from '@/@common/constants/routes';
+import { AUTH_ROUTES } from '@/@common/constants/routes';
+import { getHomeRoute } from '@/modules/auth/utils/route.utils';
 
 const ACCESS_TOKEN_KEY = 'cultiv_at';
 
@@ -27,7 +28,7 @@ export const GoogleSuccessComponent = () => {
     getProfileRequest()
       .then((profile) => {
         setSession(profile, token);
-        router.replace(APP_ROUTES.DASHBOARD);
+        router.replace(getHomeRoute(profile));
       })
       .catch(() => {
         toast.error('Error al iniciar sesión con Google. Intenta de nuevo.');

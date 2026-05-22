@@ -43,7 +43,7 @@ const GEOLOCATION_OPTIONS: PositionOptions = {
 const SAMPLE_DURATION_MS = 12_000;
 
 /** Maximum accepted accuracy (meters). Readings worse than this are discarded. */
-const MAX_ACCURACY_METERS = 20;
+const MAX_ACCURACY_METERS = 30;
 
 export const geolocationErrorLabels: Record<EGeolocationError, string> = {
   [EGeolocationError.PERMISSION_DENIED]: 'Permiso de ubicación denegado. Actívalo en la configuración de tu dispositivo.',

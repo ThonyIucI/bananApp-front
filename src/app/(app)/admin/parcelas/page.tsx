@@ -82,6 +82,7 @@ const ParcelasPage = () => {
         workerUser: null,
         latitude: null,
         longitude: null,
+        altitude: null,
         createdAt: up.assignedAt,
       }));
 

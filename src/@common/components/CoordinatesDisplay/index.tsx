@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { fromLatLon } from 'utm';
 import { MapPin, MountainSnow } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-type TCoordMode = 'utm' | 'latlon';
 
 interface CoordinatesDisplayProps {
   latitude: number;
@@ -21,61 +20,47 @@ const formatMeters = (n: number) => n.toFixed(2);
  * Diseñado para agricultores al aire libre: texto grande, alto contraste, botones táctiles amplios.
  */
 export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }: CoordinatesDisplayProps) => {
-  const [mode, setMode] = useState<TCoordMode>('utm');
   const utm = fromLatLon(latitude, longitude);
 
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-green-200 bg-white">
+    <div className="overflow-hidden rounded-xl border-2 border-green-200 bg-white">
       {/* Toggle UTM / Lat-Lon */}
-      <div className="flex gap-1 bg-green-50 p-1" role="group" aria-label="Formato de coordenadas">
-        <button
-          type="button"
-          onClick={() => setMode('utm')}
-          aria-pressed={mode === 'utm'}
-          className={`min-h-9 flex-1 cursor-pointer rounded-xl text-sm font-bold transition-all duration-150 ${
-            mode === 'utm' ? 'bg-green-700 text-white shadow-sm' : 'text-green-700 hover:bg-green-100'
-          }`}
-        >
-          UTM
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('latlon')}
-          aria-pressed={mode === 'latlon'}
-          className={`min-h-9 flex-1 cursor-pointer rounded-xl text-sm font-bold transition-all duration-150 ${
-            mode === 'latlon' ? 'bg-green-700 text-white shadow-sm' : 'text-green-700 hover:bg-green-100'
-          }`}
-        >
-          Lat / Lon
-        </button>
-      </div>
-
-      {/* Coordenadas principales */}
-      <div className="flex items-start gap-3 px-3 py-4">
-        <MapPin className="mt-1 h-6 w-6 shrink-0 text-green-600" aria-hidden="true" />
-        {mode === 'utm' ? (
-          <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
-              Zona {utm.zoneNum}{utm.zoneLetter}
-            </p>
-            <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
-              {formatMeters(utm.easting)}
-              <span className='text-lg text-gray-600'>E</span> / {' '} 
-              {formatMeters(utm.northing)}
-              <span className='text-lg text-gray-600'>N</span> 
-            </p>
+      <Tabs defaultValue="utm">
+        <TabsList className='w-full min-h-9'>
+          <TabsTrigger value="utm">     UTM</TabsTrigger>
+          <TabsTrigger value="latllon">  Lat / Lon</TabsTrigger>      
+        </TabsList>
+        <TabsContent value="utm">
+          <div className="flex items-start gap-3 px-3 py-4">
+            <MapPin className="mt-1 h-6 w-6 shrink-0 text-green-600" aria-hidden="true" />
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
+                  Zona {utm.zoneNum}{utm.zoneLetter}
+                </p>
+                <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
+                  {formatMeters(utm.easting)}
+                  <span className='text-lg text-gray-600'>E</span> / {' '}
+                  {formatMeters(utm.northing)}
+                  <span className='text-lg text-gray-600'>N</span>
+                </p>
+              </div>
           </div>
-        ) : (
-          <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
-                Coordenadas
-            </p>
-            <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
-                {`${latitude?.toFixed(6)}° / ${longitude?.toFixed(6)}°`}
-            </p>
+        </TabsContent>
+        <TabsContent value="latllon">
+          <div className="flex items-start gap-3 px-3 py-4">
+            <MapPin className="mt-1 h-6 w-6 shrink-0 text-green-600" aria-hidden="true" />
+            
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
+                  Coordenadas
+                </p>
+                <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
+                  {`${latitude?.toFixed(6)}° / ${longitude?.toFixed(6)}°`}
+                </p>
+              </div>
           </div>
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Altitud */}
       {altitude != null && (
