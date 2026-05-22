@@ -23,8 +23,6 @@ const formatMeters = (n: number) => n.toFixed(2);
 export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }: CoordinatesDisplayProps) => {
   const [mode, setMode] = useState<TCoordMode>('utm');
   const utm = fromLatLon(latitude, longitude);
-  altitude = 45
-   accuracy = 45
 
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-green-200 bg-white">
