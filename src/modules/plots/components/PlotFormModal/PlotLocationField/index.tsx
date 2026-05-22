@@ -3,7 +3,7 @@
 import { LoaderCircle, MapPinOff, ScanLine } from 'lucide-react';
 import { CoordinatesDisplay } from '@/@common/components/CoordinatesDisplay';
 import { Button } from '@/components/ui/button';
-import { EGeolocationStatus, geolocationErrorLabels } from '@/@common/hooks/useGeolocation';
+import { EGeolocationStatus, geolocationErrorLabels, MAX_ACCURACY_METERS } from '@/@common/hooks/useGeolocation';
 import type { useGeolocation } from '@/@common/hooks/useGeolocation';
 
 interface PlotLocationFieldProps {
@@ -37,7 +37,7 @@ export const PlotLocationField = ({ geo }: PlotLocationFieldProps) => {
           />
         </div>
         <p className="text-xs text-green-600">
-          Solo se conservan lecturas con precisión ≤ 20 m para calcular la posición final.
+          Solo se conservan lecturas con precisión ≤ {MAX_ACCURACY_METERS} m para calcular la posición final.
         </p>
       </div>
     );

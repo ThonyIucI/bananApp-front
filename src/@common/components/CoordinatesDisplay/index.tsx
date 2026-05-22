@@ -21,20 +21,21 @@ const formatMeters = (n: number) => n.toFixed(2);
  */
 export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }: CoordinatesDisplayProps) => {
   const utm = fromLatLon(latitude, longitude);
-
+accuracy=20
+altitude=25
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-green-200 bg-white">
+    <div className="overflow-hidden rounded-xl border-2 border-gray-300 bg-white">
       {/* Toggle UTM / Lat-Lon */}
       <Tabs defaultValue="utm">
-        <TabsList className='w-full min-h-9'>
+        <TabsList className='w-full min-h-11'>
           <TabsTrigger value="utm">     UTM</TabsTrigger>
           <TabsTrigger value="latllon">  Lat / Lon</TabsTrigger>      
         </TabsList>
         <TabsContent value="utm">
           <div className="flex items-start gap-3 px-3 py-4">
-            <MapPin className="mt-1 h-6 w-6 shrink-0 text-green-600" aria-hidden="true" />
+            <MapPin className="mt-1 h-6 w-6 shrink-0 text-gray-600" aria-hidden="true" />
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
                   Zona {utm.zoneNum}{utm.zoneLetter}
                 </p>
                 <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
@@ -48,10 +49,10 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }
         </TabsContent>
         <TabsContent value="latllon">
           <div className="flex items-start gap-3 px-3 py-4">
-            <MapPin className="mt-1 h-6 w-6 shrink-0 text-green-600" aria-hidden="true" />
+            <MapPin className="mt-1 h-6 w-6 shrink-0 text-gray-600" aria-hidden="true" />
             
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-green-600">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
                   Coordenadas
                 </p>
                 <p className="text-xl font-bold tabular-nums leading-tight text-gray-950">
@@ -64,10 +65,10 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }
 
       {/* Altitud */}
       {altitude != null && (
-        <div className="flex items-center gap-3 border-t border-green-100 bg-green-50/60 px-5 py-3">
-          <MountainSnow className="h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-t border-green-100 bg-green-50/60 px-3 py-3">
+          <MountainSnow className="h-5 w-5 shrink-0 text-gray-600" aria-hidden="true" />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-green-600">Altitud</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Altitud</p>
             <p className="text-xl font-bold tabular-nums text-gray-950">
               {formatMeters(altitude)} m s.n.m.
             </p>
@@ -78,7 +79,7 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }
       {/* Precisión */}
       {accuracy != null && (
         <div className="border-t border-green-100 px-5 py-2">
-          <span className="text-sm text-green-700">Precisión: ±{Math.round(accuracy)} m</span>
+          <span className="text-sm text-gray-700">Precisión: ±{Math.round(accuracy)} m</span>
         </div>
       )}
     </div>
