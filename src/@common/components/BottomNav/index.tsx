@@ -29,10 +29,22 @@ const NAV_ALL_ROLES: ERole[] = [
   ERole.INDEPENDENT_FARMER,
 ];
 
+const GRID_COLS_BY_COUNT: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+};
+
 /**
  * Bottom navigation bar shown only on mobile (`< md`).
  * Coexists with the hamburger drawer (which keeps logout and full menu).
- * Surfaces the 4 most-used destinations as always-visible shortcuts.
+ * Surfaces the most-used destinations as always-visible shortcuts.
+ *
+ * Items collapse intelligently: "Inicio" is hidden when the user's home
+ * route is already represented by another item (e.g. independent_farmer
+ * whose home IS /parcelas).
  */
 const BottomNav = () => {
   const pathname = usePathname();
@@ -41,7 +53,7 @@ const BottomNav = () => {
   if (!isInitialized || !user) {
     return (
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t-2 border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-4 items-center border-t-2 border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Cargando navegación"
       >
         {Array.from({ length: 4 }).map((_, i) => (
@@ -55,8 +67,12 @@ const BottomNav = () => {
   }
 
   const homeRoute = getHomeRoute(user);
+  const homeAlreadyInOtherItem = homeRoute === PLOT_ROUTES.LIST;
+
   const entries: NavEntry[] = [
-    { key: 'home', href: homeRoute, label: 'Inicio', icon: Home, roles: NAV_ALL_ROLES },
+    ...(homeAlreadyInOtherItem
+      ? []
+      : [{ key: 'home', href: homeRoute, label: 'Inicio', icon: Home, roles: NAV_ALL_ROLES }]),
     { key: 'plots', href: PLOT_ROUTES.LIST, label: 'Parcelas', icon: MapPinned, roles: NAV_ALL_ROLES },
     { key: 'gaia', href: GAIA_ROUTES.CHAT, label: 'GaIA', icon: Sparkles, roles: NAV_ALL_ROLES },
     { key: 'settings', href: SETTINGS_ROUTES.ROOT, label: 'Ajustes', icon: Settings, roles: NAV_ALL_ROLES },
@@ -71,15 +87,18 @@ const BottomNav = () => {
     user.isSuperadmin || entry.roles.some((r) => userRolesAll.includes(r)),
   );
 
+  const colsClass = GRID_COLS_BY_COUNT[visible.length] ?? 'grid-cols-4';
+
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-2 border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:hidden"
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-30 grid w-full border-t-2 border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:hidden',
+        colsClass,
+      )}
       aria-label="Navegación principal"
     >
       {visible.map((entry) => {
-        const active = entry.key === 'home'
-          ? pathname === homeRoute
-          : pathname === entry.href || pathname.startsWith(`${entry.href}/`);
+        const active = pathname === entry.href || pathname.startsWith(`${entry.href}/`);
         const Icon = entry.icon;
 
         return (

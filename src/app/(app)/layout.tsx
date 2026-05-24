@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, Menu, X } from 'lucide-react';
@@ -191,14 +191,7 @@ const Sidebar = ({ onClose }: SidebarProps) => {
 };
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, isInitialized, subPlotSessionExpired } = useAuthContext();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    if (isInitialized && !isAuthenticated) {
-      subPlotSessionExpired();
-    }
-  }, [isInitialized, isAuthenticated, subPlotSessionExpired]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">

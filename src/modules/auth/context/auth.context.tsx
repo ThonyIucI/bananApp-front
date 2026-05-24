@@ -6,7 +6,6 @@ import { AUTH_ROUTES } from '@/@common/constants/routes';
 import { getProfileRequest } from '../services/auth.service';
 import { ApiError } from '@/lib/api/client';
 import { migrateLegacyStorage } from '@/@common/utils/migrate-storage';
-import { clearLastUser } from '@/@common/services/last-user.store';
 
 const ACCESS_TOKEN_KEY = 'gaia_at';
 
@@ -158,11 +157,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     dispatch({ type: 'CLEAR_SESSION' });
   }, []);
 
-  // Explicit user-initiated logout. Same effect as clearSession, plus
-  // wipes the "last user" cache so the next login screen is fully blank.
+  // Explicit user-initiated logout. Keeps the "last user" cache intact so the
+  // next login screen can greet the user with "Continuar como [Nombre]".
+  // Only "Usar otra cuenta" on the login screen clears that cache.
   const logout = useCallback(() => {
     clearStorage();
-    clearLastUser();
     dispatch({ type: 'CLEAR_SESSION' });
   }, []);
 

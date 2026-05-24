@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CultivAppLogo } from '../CultivAppLogo';
+import { GaiaLogo } from '../CultivAppLogo';
 import { Button } from '@/components/ui/button';
 
 interface AuthNavbarProps {
@@ -14,8 +14,8 @@ interface AuthNavbarProps {
 export const AuthNavbar = ({ action }: AuthNavbarProps) => (
   <nav className="flex w-full items-center justify-between px-6 py-4">
     <Link href="/" className="flex items-center gap-2.5 outline-none" aria-label="Ir al inicio">
-      <CultivAppLogo />
-      <span className="text-base font-bold tracking-tight text-slate-900">CultivApp</span>
+      <GaiaLogo />
+      <span className="text-base font-bold tracking-tight text-slate-900">GaIA</span>
     </Link>
 
     <Link
