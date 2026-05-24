@@ -21,6 +21,7 @@ import {
 import { useConfirmModal } from '@/@common/hooks/useConfirmModal';
 import { AUTH_ROUTES } from '@/@common/constants/routes';
 import { Button } from '@/components/ui/button';
+import { redirectToGoogleOAuth } from '@/modules/auth/utils/google-oauth';
 
 enum EView {
   /** Render derivado del listado de cuentas: picker / returning / fresh según `users.length`. */
@@ -43,6 +44,8 @@ const LoginPage = () => {
   );
   const [pickedEmail, setPickedEmail] = useState<string | null>(null);
   const [view, setView] = useState<EView>(EView.AUTO);
+  /** Email de la cuenta cuyo redirect a Google está en curso (single-click desde el picker). */
+  const [redirectingEmail, setRedirectingEmail] = useState<string | null>(null);
   const { confirm, dialog } = useConfirmModal();
 
   const activeUser = useMemo<TLastUser | null>(() => {
@@ -81,6 +84,13 @@ const LoginPage = () => {
   };
 
   const handlePickAccount = (user: TLastUser) => {
+    if (user.authMethod === EAuthMethod.GOOGLE) {
+      // Google: un solo click — redirige inmediatamente al flujo OAuth con login_hint.
+      setRedirectingEmail(user.email);
+      redirectToGoogleOAuth({ loginHint: user.email });
+      return;
+    }
+    // Email: pasa a la vista de contraseña ya con el correo conocido.
     setPickedEmail(user.email);
     setView(EView.PICKED);
   };
@@ -97,9 +107,15 @@ const LoginPage = () => {
     setView(EView.EMAIL_FORM);
   };
 
+  /** Lleva al usuario a la pantalla con la elección Google / correo. */
+  const handleAddAnotherAccount = () => {
+    setPickedEmail(null);
+    setView(EView.FRESH);
+  };
+
   const handleBackFromEmailForm = () => {
     setPickedEmail(null);
-    setView(users.length > 0 ? EView.AUTO : EView.AUTO);
+    setView(users.length > 0 ? EView.FRESH : EView.AUTO);
   };
 
   const handleBackFromFresh = () => {
@@ -146,7 +162,9 @@ const LoginPage = () => {
                     users={users}
                     onPick={handlePickAccount}
                     onForget={handleForget}
-                    onAddAnother={handleOpenEmailForm}
+                    onAddAnother={handleAddAnotherAccount}
+                    pendingEmail={redirectingEmail ?? undefined}
+                    disabled={!!redirectingEmail}
                   />
                 )}
 
@@ -178,7 +196,7 @@ const LoginPage = () => {
                       variant="ghost"
                       type="button"
                       onClick={handleOpenEmailForm}
-                      className="mt-3 h-11 w-full border-2 border-gray-400"
+                      className="mt-3 h-11 w-full border-2 border-gray-400 gap-2"
                       size="lg"
                     >
                       <Mail />

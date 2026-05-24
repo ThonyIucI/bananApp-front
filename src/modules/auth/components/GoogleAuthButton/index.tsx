@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useBoolean } from '@/@common/hooks/useBoolean';
 import { MoveRight } from 'lucide-react';
+import { redirectToGoogleOAuth } from '@/modules/auth/utils/google-oauth';
 
 interface GoogleAuthButtonProps {
   /** Pre-selects this Google account, bypassing the picker if the session is alive. */
@@ -36,10 +37,7 @@ export const GoogleAuthButton = ({
 
   const handleClick = () => {
     loading.on();
-    const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/google`);
-    if (loginHint) url.searchParams.set('login_hint', loginHint);
-    if (prompt) url.searchParams.set('prompt', prompt);
-    window.location.href = url.toString();
+    redirectToGoogleOAuth({ loginHint, prompt });
   };
 
   return (

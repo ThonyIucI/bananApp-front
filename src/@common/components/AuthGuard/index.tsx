@@ -11,10 +11,14 @@ interface AuthGuardProps {
 
 /**
  * Bloquea cualquier render dentro del grupo (app) hasta confirmar que hay sesión.
- * Si la inicialización termina sin usuario autenticado redirige al login y no
- * pinta nada — evita que se vea el sidebar, los skeletons o los datos de una
- * vista cacheada cuando el usuario no debería verlos (cierre de sesión, vuelta
- * desde un OAuth fallido, etc).
+ *
+ * Distingue tres estados explícitos para no engañar al usuario:
+ * - Inicializando (`!isInitialized`): se muestra un spinner — el contexto aún
+ *   está rehidratando el token desde localStorage o validando con el backend.
+ * - Inicializado sin sesión: redirige al login y no pinta nada (evita un
+ *   spinner perpetuo o, peor aún, dejar ver el layout protegido al estilo
+ *   "flash of authenticated content").
+ * - Inicializado con sesión: renderiza los hijos.
  */
 const AuthGuard = ({ children }: AuthGuardProps) => {
   const { isInitialized, isAuthenticated } = useAuthContext();
@@ -26,12 +30,16 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
     }
   }, [isInitialized, isAuthenticated, router]);
 
-  if (!isInitialized || !isAuthenticated) {
+  if (!isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#27ae60] border-t-transparent" />
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return null;
   }
 
   return <>{children}</>;

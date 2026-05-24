@@ -196,43 +196,43 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AuthGuard>
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      <div className="hidden md:flex md:shrink-0">
-        <Sidebar />
-      </div>
-
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <div className="relative z-50 flex">
-            <Sidebar onClose={() => setSidebarOpen(false)} />
-          </div>
+      <div className="flex h-screen overflow-hidden bg-gray-50">
+        <div className="hidden md:flex md:shrink-0">
+          <Sidebar />
         </div>
-      )}
 
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 items-center gap-4 border-b-2 border-gray-200 bg-white px-4 md:hidden">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="cursor-pointer rounded-lg p-1.5 text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
-            aria-label="Abrir menú"
-          >
-            <Menu className="h-6 w-6" strokeWidth={2} />
-          </button>
-          <span className="text-lg font-bold tracking-tight text-gray-900">GaIA</span>
-        </header>
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-40 flex md:hidden">
+            <div
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <div className="relative z-50 flex">
+              <Sidebar onClose={() => setSidebarOpen(false)} />
+            </div>
+          </div>
+        )}
 
-        <main className="flex-1 overflow-y-auto p-4 pb-24 md:p-6 md:pb-6">{children}</main>
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <header className="flex h-14 items-center gap-4 border-b-2 border-gray-200 bg-white px-4 md:hidden">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="cursor-pointer rounded-lg p-1.5 text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              aria-label="Abrir menú"
+            >
+              <Menu className="h-6 w-6" strokeWidth={2} />
+            </button>
+            <span className="text-lg font-bold tracking-tight text-gray-900">GaIA</span>
+          </header>
+
+          <main className="flex-1 overflow-y-auto p-4 pb-24 md:p-6 md:pb-6">{children}</main>
+        </div>
+
+        <BottomNav />
+        <SessionExpiredModal />
+        <OfflineIndicator />
+        <PwaInstallBanner />
       </div>
-
-      <BottomNav />
-      <SessionExpiredModal />
-      <OfflineIndicator />
-      <PwaInstallBanner />
-    </div>
     </AuthGuard>
   );
 };
