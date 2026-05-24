@@ -21,8 +21,7 @@ const formatMeters = (n: number) => n.toFixed(2);
  */
 export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }: CoordinatesDisplayProps) => {
   const utm = fromLatLon(latitude, longitude);
-accuracy=20
-altitude=25
+
   return (
     <div className="overflow-hidden rounded-xl border border-gray-300 bg-white">
       {/* Toggle UTM / Lat-Lon */}
