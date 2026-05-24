@@ -3,6 +3,7 @@
 import { fromLatLon } from 'utm';
 import { MapPin, MountainSnow } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 
 
 interface CoordinatesDisplayProps {
@@ -33,10 +34,11 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy, }:
         <TabsContent value="utm">
           <div className="flex items-start gap-3 px-3 py-4">
             <MapPin className="mt-1 h-6 w-6 shrink-0 text-gray-600" aria-hidden="true" />
-            <div>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
-                Zona {utm.zoneNum}{utm.zoneLetter}
-              </p>
+              <div className='w-full'>
+                <p className="w-full flex items-center justify-between mb-1 text-xs font-semibold tracking-wide text-gray-600">
+                  <span className='uppercase'>Zona {utm.zoneNum}{utm.zoneLetter}</span>
+                  {accuracy && <Badge variant={'outline'}>Precisión: ±{Math.round(accuracy)} m</Badge>}
+                </p>
               <p className="text-lg font-bold tabular-nums leading-tight text-gray-950">
                 {formatMeters(utm.easting)}
                 <span className='text-sm text-gray-600'>E</span>
@@ -50,9 +52,10 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy, }:
         <TabsContent value="latllon">
           <div className="flex items-start gap-3 px-3 py-4">
             <MapPin className="mt-1 h-6 w-6 shrink-0 text-gray-600" aria-hidden="true" />
-            <div>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
-                Coordenadas
+            <div className='w-full'>
+              <p className="w-full flex items-center justify-between mb-1 text-xs font-semibold tracking-wide text-gray-600">
+               <span className='uppercase'>Coordenadas</span> 
+                {accuracy && <Badge variant={'outline'}>Precisión: ±{Math.round(accuracy)} m</Badge>}
               </p>
               <p className="text-lg font-bold tabular-nums leading-tight text-gray-950">
                 {latitude?.toFixed(6)}°
@@ -66,21 +69,14 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy, }:
 
       {/* Altitud */}
       {altitude != null && (
-        <div className="flex items-center gap-3 border-t border-green-100 bg-green-50/60 px-3 py-3">
+        <div className="flex items-center gap-3 border-t border-gray-200 px-3 py-3">
           <MountainSnow className="h-5 w-5 shrink-0 text-gray-600" aria-hidden="true" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Altitud</p>
             <p className="text-lg font-bold tabular-nums text-gray-950">
-              {formatMeters(altitude)} m s.n.m.
+              {formatMeters(altitude)}  <span className='text-sm text-gray-600'>m.s.n.m.</span>
             </p>
           </div>
-        </div>
-      )}
-
-      {/* Precisión */}
-      {accuracy != null && (
-        <div className="border-t border-green-100 px-5 py-2">
-          <span className="text-sm text-gray-700">Precisión: ±{Math.round(accuracy)} m</span>
         </div>
       )}
     </div>

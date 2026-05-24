@@ -5,6 +5,7 @@ import { AuthProvider } from '@/modules/auth/context/auth.context';
 import { PageTransition } from '@/@common/components/PageTransition';
 import { OfflineProvider } from '@/lib/offline/OfflineProvider';
 import RouteProgressBar from '@/@common/components/RouteProgressBar';
+import { DevSWKill } from '@/@common/components/DevSWKill';
 import Toaster from '@/components/ui/sonner';
 
 const geist = Geist({
@@ -44,6 +45,7 @@ const RootLayout = ({
   return (
     <html lang="es" className={`${geist.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
+        <DevSWKill />
         <RouteProgressBar />
         <OfflineProvider>
           <AuthProvider>

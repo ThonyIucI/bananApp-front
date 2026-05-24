@@ -47,7 +47,7 @@ export const MAX_ACCURACY_METERS = 30;
 
 export const geolocationErrorLabels: Record<EGeolocationError, string> = {
   [EGeolocationError.PERMISSION_DENIED]: 'Permiso de ubicación denegado. Actívalo en la configuración de tu dispositivo.',
-  [EGeolocationError.POSITION_UNAVAILABLE]: 'No se pudo obtener la ubicación. Verifica que el GPS esté activo.',
+  [EGeolocationError.POSITION_UNAVAILABLE]: 'No se pudo obtener la ubicación. Por favor reintentar.',
   [EGeolocationError.TIMEOUT]: 'La solicitud de ubicación tardó demasiado. Inténtalo de nuevo.',
   [EGeolocationError.UNSUPPORTED]: 'Tu dispositivo no soporta geolocalización.',
 };
