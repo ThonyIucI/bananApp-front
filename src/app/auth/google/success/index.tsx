@@ -7,7 +7,7 @@ import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { getProfileRequest } from '@/modules/auth/services/auth.service';
 import { AUTH_ROUTES } from '@/@common/constants/routes';
 import { getHomeRoute } from '@/modules/auth/utils/route.utils';
-import { EAuthMethod, setLastUser } from '@/@common/services/last-user.store';
+import { EAuthMethod, upsertLastUser } from '@/@common/services/last-user.store';
 
 const ACCESS_TOKEN_KEY = 'gaia_at';
 
@@ -28,7 +28,7 @@ export const GoogleSuccessComponent = () => {
     getProfileRequest()
       .then((profile) => {
         setSession(profile, token);
-        setLastUser({
+        upsertLastUser({
           email: profile.email,
           fullName: profile.fullName,
           authMethod: EAuthMethod.GOOGLE,

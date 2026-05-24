@@ -2,55 +2,43 @@
 
 import { motion } from 'motion/react';
 import type { TLastUser } from '@/@common/services/last-user.store';
+import UserAvatar from '@/@common/components/UserAvatar';
 
 interface ReturningUserCardProps {
   user: TLastUser;
-  /** Render the "continue" CTA — typically a GoogleAuthButton or password form. */
+  /** CTA principal — típicamente un GoogleAuthButton o un formulario de contraseña. */
   continueSlot: React.ReactNode;
-  onUseAnother: () => void;
+  /** Acción del enlace inferior. Sin handler, no se renderiza. */
+  onUseAnother?: () => void;
+  /** Etiqueta del enlace inferior. Por defecto: "Usar otra cuenta". */
+  useAnotherLabel?: string;
   disabled?: boolean;
 }
 
-const initialsOf = (fullName: string): string =>
-  fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || '?';
-
 /**
- * Hero on the login screen that greets a returning user by name and
- * surfaces a single action to continue. Hides the email form entirely
- * unless the user explicitly chooses "Usar otra cuenta".
+ * Hero del login para una cuenta conocida: avatar grande + nombre + correo
+ * y un slot configurable para el CTA (Google o password). El enlace inferior
+ * delega al consumidor para decidir si lleva al picker, al listado o al
+ * formulario completo según cuántas cuentas haya en el dispositivo.
  */
 const ReturningUserCard = ({
   user,
   continueSlot,
   onUseAnother,
+  useAnotherLabel = 'Usar otra cuenta',
   disabled,
 }: ReturningUserCardProps) => {
   return (
     <motion.div
+      key="returning-user-card"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
       className="flex flex-col items-center gap-6"
     >
       <div className="flex flex-col items-center gap-3">
-        {user.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.avatarUrl}
-            alt={user.fullName}
-            className="h-20 w-20 rounded-full border-2 border-gray-200 object-cover shadow-sm"
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#27ae60] text-2xl font-bold text-white shadow-sm">
-            {initialsOf(user.fullName)}
-          </div>
-        )}
+        <UserAvatar fullName={user.fullName} avatarUrl={user.avatarUrl} size="lg" />
 
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
@@ -63,14 +51,16 @@ const ReturningUserCard = ({
 
       <div className="w-full">{continueSlot}</div>
 
-      <button
-        type="button"
-        onClick={onUseAnother}
-        disabled={disabled}
-        className="cursor-pointer text-sm font-semibold text-gray-700 underline-offset-4 hover:text-[#1d8348] hover:underline disabled:opacity-60"
-      >
-        Usar otra cuenta
-      </button>
+      {onUseAnother && (
+        <button
+          type="button"
+          onClick={onUseAnother}
+          disabled={disabled}
+          className="cursor-pointer text-sm font-semibold text-gray-700 underline-offset-4 hover:text-[#1d8348] hover:underline disabled:opacity-60"
+        >
+          {useAnotherLabel}
+        </button>
+      )}
     </motion.div>
   );
 };

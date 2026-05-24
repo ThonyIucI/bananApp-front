@@ -13,6 +13,7 @@ import { OfflineIndicator } from '@/@common/components/OfflineIndicator';
 import { PwaInstallBanner } from '@/@common/components/PwaInstallBanner';
 import SidebarSkeleton from '@/@common/components/SidebarSkeleton';
 import BottomNav from '@/@common/components/BottomNav';
+import AuthGuard from '@/@common/components/AuthGuard';
 
 interface NavItem {
   href: string;
@@ -194,6 +195,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
+    <AuthGuard>
     <div className="flex h-screen overflow-hidden bg-gray-50">
       <div className="hidden md:flex md:shrink-0">
         <Sidebar />
@@ -231,6 +233,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
       <OfflineIndicator />
       <PwaInstallBanner />
     </div>
+    </AuthGuard>
   );
 };
 

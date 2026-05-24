@@ -1,5 +1,5 @@
-/** Icono de CultivApp — brote de planta. */
-export const CultivAppLogo = () => (
+/** GaIA brand mark — sprout-and-leaf glyph on a green gradient tile. */
+export const GaiaLogo = () => (
   <div
     className="flex h-12 w-12 items-center justify-center rounded-xl shadow-md"
     style={{ background: 'linear-gradient(135deg, #27ae60 0%, #1e8449 100%)' }}

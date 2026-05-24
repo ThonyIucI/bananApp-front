@@ -411,7 +411,7 @@ Librería: **react-toastify** (no sonner)
 />
 
 // Uso en hooks
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 toast.success('Mensaje de éxito');
 toast.error('Mensaje de error');
 ```

@@ -5,7 +5,7 @@ import { completeRegistrationRequest, getProfileRequest } from '../services/auth
 import { useAuthContext } from '../context/auth.context';
 import type { TCompleteRegistrationPayload } from '../types/auth.types';
 import type { AuthUser } from '../types/auth.types';
-import { EAuthMethod, setLastUser } from '@/@common/services/last-user.store';
+import { EAuthMethod, upsertLastUser } from '@/@common/services/last-user.store';
 
 const ACCESS_TOKEN_KEY = 'gaia_at';
 
@@ -29,7 +29,7 @@ export const useCompleteRegistration = () => {
 
       const profile = await getProfileRequest();
       setSession(profile, result.accessToken);
-      setLastUser({
+      upsertLastUser({
         email: profile.email,
         fullName: profile.fullName,
         authMethod: EAuthMethod.EMAIL,
