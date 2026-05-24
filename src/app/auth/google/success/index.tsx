@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { getProfileRequest } from '@/modules/auth/services/auth.service';
 import { AUTH_ROUTES } from '@/@common/constants/routes';
 import { getHomeRoute } from '@/modules/auth/utils/route.utils';
+import { EAuthMethod, setLastUser } from '@/@common/services/last-user.store';
 
-const ACCESS_TOKEN_KEY = 'cultiv_at';
+const ACCESS_TOKEN_KEY = 'gaia_at';
 
 export const GoogleSuccessComponent = () => {
   const router = useRouter();
@@ -28,6 +28,12 @@ export const GoogleSuccessComponent = () => {
     getProfileRequest()
       .then((profile) => {
         setSession(profile, token);
+        setLastUser({
+          email: profile.email,
+          fullName: profile.fullName,
+          authMethod: EAuthMethod.GOOGLE,
+          avatarUrl: profile.pictureUrl ?? undefined,
+        });
         router.replace(getHomeRoute(profile));
       })
       .catch(() => {

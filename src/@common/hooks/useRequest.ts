@@ -56,7 +56,7 @@ const useRequest = <T = unknown, Args extends unknown[] = unknown[]>(
         } else if (onError) {
           onError(message, err);
         } else {
-          toast.error(message, { autoClose: 5000 });
+          toast.error(message, { duration: 5000 });
         }
         setError(err);
         return null;

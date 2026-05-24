@@ -118,7 +118,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
           const status = isAxiosError(err) ? err.response?.status : null;
 
           if (status === 429) {
-            toast.error(QUOTA_EXCEEDED_MESSAGE, { autoClose: 6000 });
+            toast.error(QUOTA_EXCEEDED_MESSAGE, { duration: 6000 });
             setRemaining(0);
             setMessages((prev) => [
               ...prev,
@@ -131,7 +131,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
           } else {
             toast.error(
               errMessage ?? 'GaIA no está disponible en este momento. Intenta de nuevo.',
-              { autoClose: 5000 },
+              { duration: 5000 },
             );
           }
         },

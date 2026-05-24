@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Download } from 'lucide-react';
 import { useBoolean } from '@/@common/hooks/useBoolean';
 
-const PWA_DISMISSED_KEY = 'cultiv_pwa_dismissed_until';
+const PWA_DISMISSED_KEY = 'gaia_pwa_dismissed_until';
 const DISMISS_DAYS = 30;
 
 interface BeforeInstallPromptEvent extends Event {
@@ -13,7 +13,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 /**
- * Non-intrusive bottom banner that prompts the user to install CultivApp as a PWA.
+ * Non-intrusive bottom banner that prompts the user to install GaIA as a PWA.
  * Only renders when the browser fires `beforeinstallprompt`. Dismissal is remembered
  * for 30 days via localStorage.
  */

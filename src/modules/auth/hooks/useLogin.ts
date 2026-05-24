@@ -7,10 +7,11 @@ import { useAuthContext } from '../context/auth.context';
 import useRequest from '@/@common/hooks/useRequest';
 import type { AuthUser } from '../types/auth.types';
 import { getHomeRoute } from '../utils/route.utils';
+import { EAuthMethod, setLastUser } from '@/@common/services/last-user.store';
 
-const ACCESS_TOKEN_KEY = 'cultiv_at';
+const ACCESS_TOKEN_KEY = 'gaia_at';
 
-export function useLogin() {
+export const useLogin = () => {
   const router = useRouter();
   const { setSession } = useAuthContext();
 
@@ -28,10 +29,18 @@ export function useLogin() {
       const profile = await getProfileRequest();
 
       setSession(profile, loginResult.accessToken);
+      // This hook only handles email+password login. The Google flow
+      // sets authMethod=EAuthMethod.GOOGLE inside auth/google/success.
+      setLastUser({
+        email: profile.email,
+        fullName: profile.fullName,
+        authMethod: EAuthMethod.EMAIL,
+        avatarUrl: profile.pictureUrl ?? undefined,
+      });
       router.push(getHomeRoute(profile));
       return profile;
     },
   );
 
   return { login: handler, isPending: loading };
-}
+};

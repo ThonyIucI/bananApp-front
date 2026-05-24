@@ -6,14 +6,22 @@
 
 const LAST_USER_KEY = 'gaia_last_user';
 
-export type TAuthMethod = 'email' | 'google';
+export enum EAuthMethod {
+  EMAIL = 'email',
+  GOOGLE = 'google',
+}
+
+export type TAuthMethod = `${EAuthMethod}`;
 
 export interface TLastUser {
   email: string;
   fullName: string;
-  authMethod: TAuthMethod;
+  authMethod: EAuthMethod;
   avatarUrl?: string;
 }
+
+const isAuthMethod = (value: unknown): value is EAuthMethod =>
+  value === EAuthMethod.EMAIL || value === EAuthMethod.GOOGLE;
 
 const isLastUser = (value: unknown): value is TLastUser => {
   if (!value || typeof value !== 'object') return false;
@@ -21,7 +29,7 @@ const isLastUser = (value: unknown): value is TLastUser => {
   return (
     typeof v.email === 'string' &&
     typeof v.fullName === 'string' &&
-    (v.authMethod === 'email' || v.authMethod === 'google') &&
+    isAuthMethod(v.authMethod) &&
     (v.avatarUrl === undefined || typeof v.avatarUrl === 'string')
   );
 };

@@ -3,26 +3,52 @@
 import { Button } from '@/components/ui/button';
 import { useBoolean } from '@/@common/hooks/useBoolean';
 
+interface GoogleAuthButtonProps {
+  /** Pre-selects this Google account, bypassing the picker if the session is alive. */
+  loginHint?: string;
+  /** Google OAuth prompt mode. `none` = silent; falls back to picker via error handling. */
+  prompt?: 'none' | 'select_account' | 'consent';
+  /** Override the rendered label (e.g. "Continuar como Juan"). */
+  label?: string;
+  /** Tailwind override for the button (e.g. fill primary for the "returning user" CTA). */
+  className?: string;
+  variant?: 'outline' | 'default';
+}
+
 /**
- * Redirige al flujo OAuth de Google en el backend.
- * El backend devuelve el token via redirect a /auth/google/success?token=...
+ * Redirects to the backend Google OAuth flow.
+ * The backend ends the round trip at /auth/google/success?token=...
+ *
+ * When `loginHint` is provided the user is taken straight to that account.
+ * `prompt='none'` performs a silent login; if Google rejects it (no active
+ * Google session, revoked access) the backend's error handler must fall back
+ * to the regular picker.
  */
-export const GoogleAuthButton = () => {
+export const GoogleAuthButton = ({
+  loginHint,
+  prompt,
+  label,
+  className,
+  variant = 'outline',
+}: GoogleAuthButtonProps) => {
   const loading = useBoolean();
 
   const handleClick = () => {
     loading.on();
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/google`;
+    const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/google`);
+    if (loginHint) url.searchParams.set('login_hint', loginHint);
+    if (prompt) url.searchParams.set('prompt', prompt);
+    window.location.href = url.toString();
   };
 
   return (
     <Button
-      variant="outline"
+      variant={variant}
       type="button"
       onClick={handleClick}
       isLoading={loading.active}
-      className="w-full gap-2"
-      size='lg'
+      className={`w-full gap-2 h-11 ${className ?? ''}`}
+      size="lg"
     >
       {!loading.active && (
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -32,7 +58,7 @@ export const GoogleAuthButton = () => {
           <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
         </svg>
       )}
-      {loading.active ? 'Redirigiendo...' : 'Continuar con Google'}
+      {loading.active ? 'Redirigiendo...' : (label ?? 'Continuar con Google')}
     </Button>
   );
 };

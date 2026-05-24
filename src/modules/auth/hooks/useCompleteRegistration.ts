@@ -5,8 +5,9 @@ import { completeRegistrationRequest, getProfileRequest } from '../services/auth
 import { useAuthContext } from '../context/auth.context';
 import type { TCompleteRegistrationPayload } from '../types/auth.types';
 import type { AuthUser } from '../types/auth.types';
+import { EAuthMethod, setLastUser } from '@/@common/services/last-user.store';
 
-const ACCESS_TOKEN_KEY = 'cultiv_at';
+const ACCESS_TOKEN_KEY = 'gaia_at';
 
 /**
  * Verifica el código y crea la cuenta con los datos del perfil.
@@ -28,6 +29,12 @@ export const useCompleteRegistration = () => {
 
       const profile = await getProfileRequest();
       setSession(profile, result.accessToken);
+      setLastUser({
+        email: profile.email,
+        fullName: profile.fullName,
+        authMethod: EAuthMethod.EMAIL,
+        avatarUrl: profile.pictureUrl ?? undefined,
+      });
       return profile;
     },
   );

@@ -1,17 +1,14 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
 import type { TLastUser } from '@/@common/services/last-user.store';
-import { Button } from '@/components/ui/button';
 
 interface ReturningUserCardProps {
   user: TLastUser;
-  onContinue: () => void;
+  /** Render the "continue" CTA — typically a GoogleAuthButton or password form. */
+  continueSlot: React.ReactNode;
   onUseAnother: () => void;
-  loading?: boolean;
-  /** When auth method is 'email', render this slot below the avatar (password input + submit). */
-  emailMethodSlot?: React.ReactNode;
+  disabled?: boolean;
 }
 
 const initialsOf = (fullName: string): string =>
@@ -24,18 +21,15 @@ const initialsOf = (fullName: string): string =>
 
 /**
  * Hero on the login screen that greets a returning user by name and
- * offers a single-click way to continue. Hides the email form entirely
+ * surfaces a single action to continue. Hides the email form entirely
  * unless the user explicitly chooses "Usar otra cuenta".
  */
 const ReturningUserCard = ({
   user,
-  onContinue,
+  continueSlot,
   onUseAnother,
-  loading,
-  emailMethodSlot,
+  disabled,
 }: ReturningUserCardProps) => {
-  const isGoogle = user.authMethod === 'google';
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -67,24 +61,12 @@ const ReturningUserCard = ({
         </div>
       </div>
 
-      {isGoogle ? (
-        <Button
-          type="button"
-          onClick={onContinue}
-          disabled={loading}
-          className="h-12 w-full justify-center gap-2 rounded-2xl bg-[#27ae60] text-base font-semibold text-white hover:bg-[#219a52]"
-        >
-          {loading ? 'Conectando…' : `Continuar como ${user.fullName.split(' ')[0]}`}
-          {!loading && <ArrowRight className="h-5 w-5" strokeWidth={2} />}
-        </Button>
-      ) : (
-        emailMethodSlot
-      )}
+      <div className="w-full">{continueSlot}</div>
 
       <button
         type="button"
         onClick={onUseAnother}
-        disabled={loading}
+        disabled={disabled}
         className="cursor-pointer text-sm font-semibold text-gray-700 underline-offset-4 hover:text-[#1d8348] hover:underline disabled:opacity-60"
       >
         Usar otra cuenta

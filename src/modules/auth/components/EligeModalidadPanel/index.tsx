@@ -24,7 +24,8 @@ export const EligeModalidadPanel = ({ userId: _userId }: EligeModalidadPanelProp
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center">
         <h2 className="text-xl font-bold tracking-tight text-slate-900">
-          ¿Cómo quieres usar CultivApp?        </h2>
+          ¿Cómo quieres usar GaIA?
+        </h2>
         <p className="text-sm text-slate-600">
           Puedes cambiar esto más adelante desde tu perfil
         </p>

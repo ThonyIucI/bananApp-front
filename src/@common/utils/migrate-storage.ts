@@ -5,6 +5,7 @@
 const LEGACY_TO_NEW_KEYS: Record<string, string> = {
   cultiv_at: 'gaia_at',
   cultiv_last_user: 'gaia_last_user',
+  cultiv_pwa_dismissed_until: 'gaia_pwa_dismissed_until',
 };
 
 export const migrateLegacyStorage = (): void => {

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Ingresar — CultivApp',
-  description: 'Ingresa a tu cuenta de CultivApp',
+  title: 'Ingresar — GaIA',
+  description: 'Ingresa a tu cuenta de GaIA',
 };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {

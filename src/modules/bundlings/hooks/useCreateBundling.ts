@@ -2,11 +2,9 @@
 
 import useRequest from '@/@common/hooks/useRequest';
 import { enqueueBundling } from '@/lib/offline/sync-manager';
-import { toast } from 'react-toastify';
-import { ApiError } from '@/lib/api/client';
+import { toast } from 'sonner';
 import {
   createBundlingRequest,
-  isBundlingArray,
   type CreateBundlingPayload,
   type BundlingResponse,
   type SubPlotEntryPayload,
@@ -88,11 +86,11 @@ const createOfflineBundling = async (payload: CreateBundlingPayload): Promise<vo
     createdAt: todayIso(),
   });
   navigator.vibrate?.(200);
-  toast.info('Guardado offline. Se sincronizará al volver la conexión.', { autoClose: 5000 });   
+  toast.info('Guardado offline. Se sincronizará al volver la conexión.', { duration: 5000 });
 };
 
 const createOnlineBundling = async (payload: CreateBundlingPayload): Promise<BundlingResponse> => {
   const result = await createBundlingRequest(payload);
-  toast.success(`${result?.data?.quantity ?? 0} fundas contabilizadas`, { autoClose: 5000 });
+  toast.success(`${result?.data?.quantity ?? 0} fundas contabilizadas`, { duration: 5000 });
   return result.data;
 };
