@@ -9,7 +9,7 @@ import { isPiperCached, downloadPiper, uninstallPiper, PIPER_VOICE_SIZE_MB } fro
 import { ETtsEngine, ttsEngineLabels } from '@/@common/tts/constants';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { EGaiaPlan } from '@/modules/users/services/user.service';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 type TPiperInstallState = 'checking' | 'not_installed' | 'downloading' | 'installed' | 'error';
 

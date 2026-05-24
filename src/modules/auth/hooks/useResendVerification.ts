@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import useRequest from '@/@common/hooks/useRequest';
 import { resendVerificationRequest } from '../services/auth.service';
 

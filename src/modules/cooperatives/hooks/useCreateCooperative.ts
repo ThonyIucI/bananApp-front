@@ -6,7 +6,7 @@ import {
   type CooperativeResponse,
   type CreateCooperativePayload,
 } from '../services/cooperative.service';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 export function useCreateCooperative() {
   const { loading, data, handler } = useRequest<CooperativeResponse, [CreateCooperativePayload]>(

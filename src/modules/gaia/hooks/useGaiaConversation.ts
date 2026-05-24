@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
 import useRequest from '@/@common/hooks/useRequest';
 import { sendGaiaMessageRequest } from '../services/gaia.service';

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { isAxiosError } from 'axios';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { extractErrorMessage } from '@/@common/utils/extract-error-message';
 
 export const CANCEL_MESSAGE = 'canceled due to new request';

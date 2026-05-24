@@ -1,7 +1,7 @@
 'use client';
 
 import useRequest from '@/@common/hooks/useRequest';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { deleteSectorRequest } from '../services/sector.service';
 
 export function useDeleteSector(): {

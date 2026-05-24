@@ -5,7 +5,7 @@ import {
   assignUserCooperativeRequest,
   type AssignCooperativePayload,
 } from '../services/user.service';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 type Args = [userId: string, payload: AssignCooperativePayload];
 

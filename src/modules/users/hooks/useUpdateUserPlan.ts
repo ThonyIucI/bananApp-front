@@ -1,4 +1,4 @@
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import useRequest from '@/@common/hooks/useRequest';
 import { updateUserRequest, type UserResponse, type EGaiaPlan } from '@/modules/users/services/user.service';
 

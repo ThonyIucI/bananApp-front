@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { isTtsSupported } from '@/@common/utils/tts';
 import { downloadPiper } from '@/lib/piper';
 import { nativeEngine } from '@/@common/tts/engines/nativeEngine';

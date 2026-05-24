@@ -6,7 +6,7 @@ import {
   type UserResponse,
   type CreateUserPayload,
 } from '../services/user.service';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 export function useCreateUser() {
   const { loading, data, handler } = useRequest<UserResponse, [CreateUserPayload]>(

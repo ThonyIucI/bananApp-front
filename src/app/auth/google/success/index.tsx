@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { getProfileRequest } from '@/modules/auth/services/auth.service';
 import { AUTH_ROUTES } from '@/@common/constants/routes';

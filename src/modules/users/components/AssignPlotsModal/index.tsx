@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { Modal } from '@/@common/components/modals/Modal';
 import { ConfirmCloseDialog } from '@/@common/components/modals/ConfirmCloseDialog';
 import { useBoolean } from '@/@common/hooks/useBoolean';
