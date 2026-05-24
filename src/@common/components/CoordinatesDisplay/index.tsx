@@ -24,7 +24,7 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy,  }
 accuracy=20
 altitude=25
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-gray-300 bg-white">
+    <div className="overflow-hidden rounded-xl border border-gray-300 bg-white">
       {/* Toggle UTM / Lat-Lon */}
       <Tabs defaultValue="utm">
         <TabsList className='w-full min-h-11'>

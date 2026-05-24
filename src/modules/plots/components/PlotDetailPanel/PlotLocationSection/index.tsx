@@ -107,7 +107,7 @@ export const PlotLocationSection = ({ plot, canEdit, onPlotUpdated }: PlotLocati
             className="w-full"
           >
             <MapPin className="mr-2 h-4 w-4" />
-            {plot.latitude != null ? 'Volver a capturar' : 'Capturar ubicación'}
+            {plot.latitude != null ? 'Actualizar ubicación' : 'Capturar ubicación'}
           </Button>
         )}
       </div>

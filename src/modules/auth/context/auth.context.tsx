@@ -4,8 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useReducer } from 'r
 import type { AuthUser } from '../types/auth.types';
 import { AUTH_ROUTES } from '@/@common/constants/routes';
 import { getProfileRequest } from '../services/auth.service';
+import { ApiError } from '@/lib/api/client';
+import { migrateLegacyStorage } from '@/@common/utils/migrate-storage';
+import { clearLastUser } from '@/@common/services/last-user.store';
 
-const ACCESS_TOKEN_KEY = 'cultiv_at';
+const ACCESS_TOKEN_KEY = 'gaia_at';
 
 interface AuthState {
   user: AuthUser | null;
@@ -16,6 +19,7 @@ interface AuthState {
   isSuperadmin: boolean;
   setSession: (user: AuthUser, accessToken: string) => void;
   clearSession: () => void;
+  logout: () => void;
   subPlotSessionExpired: () => void;
 }
 
@@ -30,27 +34,60 @@ type State = {
 type Action =
   | { type: 'INIT'; user: AuthUser | null; accessToken: string | null }
   | { type: 'SET_SESSION'; user: AuthUser; accessToken: string }
+  | { type: 'REFRESH_USER'; user: AuthUser }
   | { type: 'CLEAR_SESSION' }
   | { type: 'SESSION_EXPIRED' };
 
-function reducer(state: State, action: Action): State {
+const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'INIT':
-      return { ...state, user: action.user, isSuperadmin: action.user?.isSuperadmin||false, accessToken: action.accessToken, isInitialized: true };
+      return {
+        ...state,
+        user: action.user,
+        isSuperadmin: action.user?.isSuperadmin ?? false,
+        accessToken: action.accessToken,
+        isInitialized: true,
+      };
     case 'SET_SESSION':
-      return { user: action.user, accessToken: action.accessToken, isSuperadmin: action.user?.isSuperadmin, sessionExpired: false, isInitialized: true };
+      return {
+        user: action.user,
+        accessToken: action.accessToken,
+        isSuperadmin: action.user?.isSuperadmin,
+        sessionExpired: false,
+        isInitialized: true,
+      };
+    case 'REFRESH_USER':
+      return {
+        ...state,
+        user: action.user,
+        isSuperadmin: action.user?.isSuperadmin ?? false,
+      };
     case 'CLEAR_SESSION':
-      return { user: null, accessToken: null, sessionExpired: false, isInitialized: true, isSuperadmin: false };
+      return {
+        user: null,
+        accessToken: null,
+        sessionExpired: false,
+        isInitialized: true,
+        isSuperadmin: false,
+      };
     case 'SESSION_EXPIRED':
       return { ...state, sessionExpired: true };
   }
-}
+};
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export { AUTH_ROUTES };
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+const writeStorage = (token: string, user: AuthUser): void => {
+  localStorage.setItem(ACCESS_TOKEN_KEY, JSON.stringify({ token, user }));
+};
+
+const clearStorage = (): void => {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+};
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [state, dispatch] = useReducer(reducer, {
     user: null,
     accessToken: null,
@@ -60,8 +97,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    // TODO: manage localStora using store (with get, set, remove...)
-    // TODO: use zustand to manage persistance and general data as: coooperatives, users, etc.
+    migrateLegacyStorage();
+
     const stored = localStorage.getItem(ACCESS_TOKEN_KEY);
     if (!stored) {
       dispatch({ type: 'INIT', user: null, accessToken: null });
@@ -69,29 +106,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let token: string | null = null;
+    let cachedUser: AuthUser | null = null;
     try {
       const parsed = JSON.parse(stored) as { token: string; user: AuthUser };
       token = parsed.token ?? null;
+      cachedUser = parsed.user ?? null;
     } catch {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearStorage();
       dispatch({ type: 'INIT', user: null, accessToken: null });
       return;
     }
 
     if (!token) {
+      clearStorage();
       dispatch({ type: 'INIT', user: null, accessToken: null });
       return;
     }
 
-    // Always fetch fresh profile on init to ensure cooperatives are up to date
+    // Optimistic init from cached user — UI is interactive immediately,
+    // even before the background /auth/profile refresh resolves.
+    dispatch({ type: 'INIT', user: cachedUser, accessToken: token });
+
     getProfileRequest()
       .then((profile) => {
-        localStorage.setItem(ACCESS_TOKEN_KEY, JSON.stringify({ token, user: profile }));
-        dispatch({ type: 'INIT', user: profile, accessToken: token });
+        writeStorage(token, profile);
+        dispatch({ type: 'REFRESH_USER', user: profile });
       })
-      .catch(() => {
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        dispatch({ type: 'INIT', user: null, accessToken: null });
+      .catch((err: unknown) => {
+        // Only sign the user out on an explicit 401 from the profile endpoint.
+        // Timeouts, 5xx, ECONNABORTED, ERR_NETWORK preserve the cached session.
+        if (err instanceof ApiError && err.status === 401) {
+          clearStorage();
+          dispatch({ type: 'SESSION_EXPIRED' });
+        }
       });
   }, []);
 
@@ -102,12 +149,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSession = useCallback((user: AuthUser, accessToken: string) => {
-    localStorage.setItem(ACCESS_TOKEN_KEY, JSON.stringify({ token: accessToken, user }));
+    writeStorage(accessToken, user);
     dispatch({ type: 'SET_SESSION', user, accessToken });
   }, []);
 
   const clearSession = useCallback(() => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    clearStorage();
+    dispatch({ type: 'CLEAR_SESSION' });
+  }, []);
+
+  // Explicit user-initiated logout. Same effect as clearSession, plus
+  // wipes the "last user" cache so the next login screen is fully blank.
+  const logout = useCallback(() => {
+    clearStorage();
+    clearLastUser();
     dispatch({ type: 'CLEAR_SESSION' });
   }, []);
 
@@ -126,17 +181,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isSuperadmin: state.isSuperadmin,
         setSession,
         clearSession,
+        logout,
         subPlotSessionExpired,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
+};
 
 /** Returns the current auth context. Must be used inside AuthProvider. */
-export function useAuthContext(): AuthState {
+export const useAuthContext = (): AuthState => {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuthContext must be used within <AuthProvider>');
   return context;
-}
+};

@@ -27,6 +27,7 @@ const ParcelasPage = () => {
   const isIndependentFarmer = user?.userRoles?.includes('independent_farmer') ?? false;
   const canCreatePlot = isAdmin || isIndependentFarmer;
 
+
   const ListPlots = useListPlots();
   const ListSectors = useListSectors();
   const ListUsers = useListUsers();
@@ -34,7 +35,9 @@ const ParcelasPage = () => {
   const ListUserPlots = useListUserPlots();
   const GetPlot = useGetPlot();
   const { confirm, dialog } = useConfirmModal();
+
   const showForm = useBoolean();
+  const showDetailPanel = useBoolean();
 
   const plotList = ListPlots.data?.items ?? [];
   const sectors = ListSectors.data ?? [];
@@ -68,23 +71,23 @@ const ParcelasPage = () => {
   const displayPlots: PlotResponse[] = isAdmin || isIndependentFarmer
     ? plotList
     : (ListUserPlots.data ?? []).map((up) => ({
-        id: up.plot.id,
-        name: up.plot.name,
-        areaHectares: up.plot.areaHectares,
-        cadastralCode: null,
-        subPlotsQuantity: 0,
-        sector: {
-          id: up.plot.sector.id,
-          name: up.plot?.sector?.name,
-          cooperative: { id: '', name: '' },
-        },
-        ownerUser: { id: '', fullName: '—', email: '' },
-        workerUser: null,
-        latitude: null,
-        longitude: null,
-        altitude: null,
-        createdAt: up.assignedAt,
-      }));
+      id: up.plot.id,
+      name: up.plot.name,
+      areaHectares: up.plot.areaHectares,
+      cadastralCode: null,
+      subPlotsQuantity: 0,
+      sector: {
+        id: up.plot.sector.id,
+        name: up.plot?.sector?.name,
+        cooperative: { id: '', name: '' },
+      },
+      ownerUser: { id: '', fullName: '—', email: '' },
+      workerUser: null,
+      latitude: null,
+      longitude: null,
+      altitude: null,
+      createdAt: up.assignedAt,
+    }));
 
   const filtered = sectorFilter
     ? displayPlots.filter((p) => p.sector?.id === sectorFilter)
@@ -95,8 +98,8 @@ const ParcelasPage = () => {
   const visibleSectors = isAdmin
     ? sectors
     : (ListUserPlots.data ?? [])
-        .map((up) => up.plot.sector)
-        .filter((s, idx, arr) => arr.findIndex((x) => x.id === s.id) === idx);
+      .map((up) => up.plot.sector)
+      .filter((s, idx, arr) => arr.findIndex((x) => x.id === s.id) === idx);
 
   const showSectorFilter = !isIndependentFarmer && visibleSectors.length > 0;
 
@@ -104,15 +107,23 @@ const ParcelasPage = () => {
 
   const handleSaved = (p: PlotResponse) => {
     ListPlots.onUpsert(p);
-    if (detail?.id === p.id) setDetail(p);
+    if (detail?.id === p.id){
+      showDetailPanel.on()
+      setDetail(p)
+      };
   };
 
   const handleShowDetail = async (plotId: string) => {
+    setDetail(null);
+    showDetailPanel.on();
     const result = await GetPlot.handler(plotId);
     if (result) setDetail(result);
   };
 
-  const handleCloseDetail = () => setDetail(null);
+  const handleCloseDetail = () => {
+    showDetailPanel.off();
+    setDetail(null);
+  };
 
   const handleDelete = async (p: PlotResponse) => {
     const ok = await confirm({
@@ -168,7 +179,7 @@ const ParcelasPage = () => {
             <Button
               onClick={openCreate}
               size={'lg'}
-          >
+            >
               <Plus className="h-4 w-4" />
               Crear parcela
             </Button>
@@ -294,16 +305,17 @@ const ParcelasPage = () => {
         )}
       </div>
 
-      {detail && (
+      {showDetailPanel.active && (
         <PlotDetailPanel
+          isLoading={GetPlot.loading}
           plot={detail}
           canEdit={canCreatePlot}
           onClose={handleCloseDetail}
           onEdit={() => {
-            if (canCreatePlot) openEdit(detail);
+            if (canCreatePlot && detail) openEdit(detail);
           }}
           onDelete={() => {
-            if (canCreatePlot) handleDelete(detail);
+            if (canCreatePlot && detail) handleDelete(detail);
           }}
           onPlotUpdated={handleSaved}
         />

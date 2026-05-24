@@ -30,6 +30,7 @@ export interface AuthUser {
   cooperatives: CooperativeMembership[];
   userRoles: string[];
   subscriptionTier: string;
+  pictureUrl?: string | null;
 }
 
 export interface LoginResponse {

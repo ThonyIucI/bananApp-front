@@ -26,7 +26,7 @@ export const SECTOR_ROUTES = {
 } as const;
 
 export const PLOT_ROUTES = {
-  LIST: '/admin/parcelas',
+  LIST: '/parcelas',
 } as const;
 
 export const BUNDLING_ROUTES = {

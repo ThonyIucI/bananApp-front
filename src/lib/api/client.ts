@@ -1,7 +1,8 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { extractErrorMessage } from '@/@common/utils/extract-error-message';
 
-const ACCESS_TOKEN_KEY = 'cultiv_at';
+const ACCESS_TOKEN_KEY = 'gaia_at';
+const SESSION_EXPIRED_DEBOUNCE_MS = 2000;
 
 export class ApiError extends Error {
   constructor(
@@ -12,14 +13,30 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
-export const API_URL = process.env.NEXT_PUBLIC_API_URL
-function createApiClient(): AxiosInstance {
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+let lastSessionExpiredDispatch = 0;
+
+const isNetworkOrTimeoutError = (error: AxiosError): boolean => {
+  if (error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK') return true;
+  return !error.response;
+};
+
+const dispatchSessionExpired = (): void => {
+  if (typeof window === 'undefined') return;
+  const now = Date.now();
+  if (now - lastSessionExpiredDispatch < SESSION_EXPIRED_DEBOUNCE_MS) return;
+  lastSessionExpiredDispatch = now;
+  window.dispatchEvent(new CustomEvent('session:expired'));
+};
+
+const createApiClient = (): AxiosInstance => {
   const instance = axios.create({
     baseURL: `${API_URL}/api/v1`,
     withCredentials: true,
     headers: { 'Content-Type': 'application/json' },
     timeout: 15_000,
-    // Serialize arrays as repeated params: plotIds=a&plotIds=b
     paramsSerializer: (params: Record<string, unknown>) => {
       const sp = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
@@ -56,18 +73,26 @@ function createApiClient(): AxiosInstance {
       return response;
     },
     (error: AxiosError) => {
-      // Only fire session:expired if the request actually had an auth token.
-      // A 401 on login (no token) means wrong credentials, not an expired session.
       const hadToken = !!error.config?.headers?.['Authorization'];
-      if (error.response?.status === 401 && hadToken && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('session:expired'));
+      const status = error.response?.status;
+
+      // Only signal "session expired" for a real 401 against an authenticated
+      // request. Network errors and timeouts must NOT log the user out — they
+      // are transient and the cached session stays valid.
+      if (
+        status === 401 &&
+        hadToken &&
+        !isNetworkOrTimeoutError(error)
+      ) {
+        dispatchSessionExpired();
       }
+
       const message = extractErrorMessage(error);
-      return Promise.reject(new ApiError(error.response?.status ?? 0, message));
+      return Promise.reject(new ApiError(status ?? 0, message));
     },
   );
 
   return instance;
-}
+};
 
 export const apiClient = createApiClient();
