@@ -155,7 +155,7 @@ export const useTextToSpeech = (): ITtsControl => {
       },
       onError: () => {
         if (!controller.signal.aborted) {
-          toast.error('Error al reproducir el audio', { toastId: 'tts-error' });
+          toast.error('Error al reproducir el audio', {  testId: 'tts-error' });
           setIsReading(false);
           setCurrentId(null);
           setActiveSegmentIndex(null);
@@ -201,7 +201,7 @@ export const useTextToSpeech = (): ITtsControl => {
       .catch(() => {
         setPiperStatus('error');
         toast.error('Error al descargar la voz. Revisa tu conexión e intenta de nuevo.', {
-          toastId: 'piper-download-error',
+          testId: 'piper-download-error',
         });
       });
   };

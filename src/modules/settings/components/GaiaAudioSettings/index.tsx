@@ -66,7 +66,7 @@ export const GaiaAudioSettings = () => {
     setPiperProgress(0);
     downloadPiper((pct) => setPiperProgress(pct))
       .then(() => { setPiperState('installed'); toast.success('Voz offline instalada correctamente'); })
-      .catch(() => { setPiperState('error'); toast.error('Error al descargar. Revisa tu conexión.', { toastId: 'piper-dl' }); });
+      .catch(() => { setPiperState('error'); toast.error('Error al descargar. Revisa tu conexión.', { testId: 'piper-dl' }); });
   };
 
   const handleUninstallPiper = () => {
@@ -76,7 +76,7 @@ export const GaiaAudioSettings = () => {
         if (active === ETtsEngine.PIPER) TtsSettings.update({ engine: ETtsEngine.NATIVE });
         toast.success('Voz offline desinstalada');
       })
-      .catch(() => toast.error('No se pudo desinstalar la voz', { toastId: 'piper-uninstall' }));
+      .catch(() => toast.error('No se pudo desinstalar la voz', { testId: 'piper-uninstall' }));
   };
 
   const isNativeActive = active === ETtsEngine.NATIVE;
