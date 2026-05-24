@@ -14,6 +14,7 @@ export interface PlotFormValues {
     cadastralCode: string;
     latitude: string;
     longitude: string;
+    altitude: string;
     subPlots: SubPlotRow[];
 }
 
@@ -26,5 +27,6 @@ export const PLOT_FORM_DEFAULT_VALUES: PlotFormValues = {
     cadastralCode: '',
     latitude: '',
     longitude: '',
+    altitude: '',
     subPlots: [],
 };

@@ -196,7 +196,7 @@ const LoginPage = () => {
                       variant="ghost"
                       type="button"
                       onClick={handleOpenEmailForm}
-                      className="mt-3 h-11 w-full border-2 border-gray-400 gap-2"
+                      className="mt-3 h-11 w-full border-gray-400 gap-2"
                       size="lg"
                     >
                       <Mail />

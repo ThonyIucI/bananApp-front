@@ -140,11 +140,11 @@ export const PlotFormModal = ({
   const onSubmit = async (v: PlotFormValues) => {
     const payloadSubPlots = showSubPlots.active
       ? v.subPlots.map((s) => ({
-          id: s.id,
-          name: s.name.trim(),
-          areaHectares: parseFloat(s.areaHectares),
-          responsibleUserId: s.responsibleUserId || undefined,
-        }))
+        id: s.id,
+        name: s.name.trim(),
+        areaHectares: parseFloat(s.areaHectares),
+        responsibleUserId: s.responsibleUserId || undefined,
+      }))
       : undefined;
 
     const ownerUserId = isIndependentFarmer ? (currentUserId ?? '') : v.ownerUserId;
@@ -162,12 +162,13 @@ export const PlotFormModal = ({
     const result = isEdit
       ? await updatePlot(plot!.id, commonData)
       : await createPlot({
-          ...commonData,
-          workerUserId: commonData.workerUserId ?? undefined,
-          cadastralCode: commonData.cadastralCode ?? undefined,
-          latitude: parseFloat(v.latitude),
-          longitude: parseFloat(v.longitude),
-        });
+        ...commonData,
+        workerUserId: commonData.workerUserId ?? undefined,
+        cadastralCode: commonData.cadastralCode ?? undefined,
+        latitude: parseFloat(v.latitude),
+        longitude: parseFloat(v.longitude),
+        altitude: parseFloat(v.altitude),
+      });
 
     if (result) {
       onSaved(result);
@@ -211,13 +212,27 @@ export const PlotFormModal = ({
           isLoading={fetching}
           disabled={isSaving}
         >
-          <Input
-            label="Nombre de la parcela"
-            placeholder="Ingrese el nombre"
-            autoFocus
-            error={errors.name?.message}
-            {...register('name', { required: 'Campo requerido', minLength: { value: 2, message: 'Mínimo 2 caracteres' } })}
-          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Nombre de la parcela"
+              placeholder="Ingrese el nombre"
+              autoFocus
+              error={errors.name?.message}
+              {...register('name', { required: 'Campo requerido', minLength: { value: 2, message: 'Mínimo 2 caracteres' } })}
+            />
+            <Input
+              label="Área (ha)"
+              placeholder="0"
+              type="number"
+              step="0.0001"
+              error={errors.areaHectares?.message}
+              {...register('areaHectares', {
+                required: 'Requerido',
+                min: { value: 0.0001, message: 'Debe ser mayor a 0' },
+              })}
+            />
+          </div>
 
           {!isEdit && (
             <>
@@ -235,94 +250,75 @@ export const PlotFormModal = ({
             </>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {!isIndependentFarmer && (
-              <Controller
-                name="sectorId"
-                control={control}
-                rules={{ required: 'Selecciona un sector' }}
-                render={({ field }) => (
-                  <Select
-                    label="Sector"
-                    isDisabled={isSaving}
-                    error={errors.sectorId?.message}
-                    options={sectorOptions}
-                    value={sectorOptions.find((o) => o.value === field.value) ?? null}
-                    onChange={(opt) => field.onChange((opt as IOption)?.value ?? '')}
-                    menuPortalTarget={document.getElementById('overlays')}
-                  />
-                )}
-              />
-            )}
+          {!isIndependentFarmer && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Controller
+                  name="sectorId"
+                  control={control}
+                  rules={{ required: 'Selecciona un sector' }}
+                  render={({ field }) => (
+                    <Select
+                      label="Sector"
+                      isDisabled={isSaving}
+                      error={errors.sectorId?.message}
+                      options={sectorOptions}
+                      value={sectorOptions.find((o) => o.value === field.value) ?? null}
+                      onChange={(opt) => field.onChange((opt as IOption)?.value ?? '')}
+                      menuPortalTarget={document.getElementById('overlays')}
+                    />
+                  )}
+                />
 
-            {!isIndependentFarmer && (
+                <Controller
+                  name="ownerUserId"
+                  control={control}
+                  rules={{ required: 'Selecciona un propietario' }}
+                  render={({ field }) => (
+                    <Select
+                      label="Propietario"
+                      isDisabled={isSaving}
+                      error={errors.ownerUserId?.message}
+                      options={userOptions}
+                      value={userOptions.find((o) => o.value === field.value) ?? null}
+                      onChange={(opt) => field.onChange((opt as IOption)?.value ?? '')}
+                    />
+                  )}
+                />
+              </div>
               <Controller
-                name="ownerUserId"
+                name="workerUserId"
                 control={control}
-                rules={{ required: 'Selecciona un propietario' }}
                 render={({ field }) => (
                   <Select
-                    label="Propietario"
+                    label="Arrendatario"
                     isDisabled={isSaving}
-                    error={errors.ownerUserId?.message}
+                    isClearable
                     options={userOptions}
                     value={userOptions.find((o) => o.value === field.value) ?? null}
                     onChange={(opt) => field.onChange((opt as IOption)?.value ?? '')}
+                    placeholder="Sin asignar"
                   />
                 )}
               />
-            )}
-          </div>
-
-          {!isIndependentFarmer && (
-            <Controller
-              name="workerUserId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  label="Arrendatario"
-                  isDisabled={isSaving}
-                  isClearable
-                  options={userOptions}
-                  value={userOptions.find((o) => o.value === field.value) ?? null}
-                  onChange={(opt) => field.onChange((opt as IOption)?.value ?? '')}
-                  placeholder="Sin asignar"
+              <Input
+                label="Código"
+                placeholder="Ingresa el código"
+                isOptional
+                {...register('cadastralCode')}
+              />
+              <div className="flex items-center space-x-2 border-t pt-4">
+                <Checkbox
+                  id="show-subplots"
+                  checked={showSubPlots.active}
+                  onCheckedChange={(v) => showSubPlots.set(!!v)}
                 />
-              )}
-            />
+                <label htmlFor="show-subplots" className="text-sm font-medium leading-none cursor-pointer">
+                  Agregar sub divisiones
+                </label>
+              </div>
+            </>
           )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="Área (ha)"
-              placeholder="0"
-              type="number"
-              step="0.0001"
-              error={errors.areaHectares?.message}
-              {...register('areaHectares', {
-                required: 'Requerido',
-                min: { value: 0.0001, message: 'Debe ser mayor a 0' },
-              })}
-            />
-            <Input
-              label="Código"
-              placeholder="Ingresa el código"
-              isOptional
-              {...register('cadastralCode')}
-            />
-          </div>
-
-          <div className="flex items-center space-x-2 border-t pt-4">
-            <Checkbox
-              id="show-subplots"
-              checked={showSubPlots.active}
-              onCheckedChange={(v) => showSubPlots.set(!!v)}
-            />
-            <label htmlFor="show-subplots" className="text-sm font-medium leading-none cursor-pointer">
-              Agregar sub divisiones
-            </label>
-          </div>
-
           {showSubPlots.active && (
             <div className="rounded-lg border bg-gray-50/50 p-4 space-y-3">
               <div className="flex items-center justify-between">
