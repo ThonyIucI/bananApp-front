@@ -1,6 +1,8 @@
-# CultivApp — Design System
+# GaIA — Design System
 
 Sistema de diseño del frontend. Referencia rápida para mantener consistencia visual en todo el proyecto.
+
+> **Principio guía (MVP4+):** *Organic Biophilic + High Contrast.* Verde de marca `#27ae60`, blancos puros, texto en `text-gray-900` (no `gray-500` para body), curvas orgánicas (`rounded-2xl` → `rounded-3xl`), animaciones discretas Notion-style con `motion/react`.
 
 ---
 
@@ -396,25 +398,17 @@ transition-colors   (usa el default de Tailwind: 150ms ease-in-out)
 
 ## Toasts (notificaciones)
 
-Librería: **react-toastify** (no sonner)
+Librería: **sonner** (NO react-toastify).
 
 ```tsx
-// Configuración global en layout.tsx
-<ToastContainer
-  position="top-right"
-  autoClose={5000}
-  hideProgressBar={false}
-  closeOnClick
-  pauseOnHover
-  draggable={false}
-  theme="light"
-/>
-
 // Uso en hooks
 import { toast } from 'sonner';
 toast.success('Mensaje de éxito');
 toast.error('Mensaje de error');
+toast.info('Mensaje informativo', { duration: 5000 });
 ```
+
+> Los errores de `useRequest` se disparan automáticamente como `toast.error(...)`. Solo manejar `toast.success` o `toast.info` en los hooks de mutación.
 
 ---
 
@@ -522,3 +516,217 @@ lg   1024px  (no usado explícitamente aún)
 - `overflow-hidden` + `rounded-2xl` siempre juntos en tarjetas con tabla
 - `min-w-0 flex-1` en contenedores de texto truncado para evitar overflow
 - `shrink-0` en avatares/iconos que no deben comprimirse
+
+---
+
+## High Contrast (MVP4+)
+
+Por accesibilidad y para responder al diseño Organic Biophilic:
+
+| Uso | Color obligatorio | Color prohibido |
+|-----|-------------------|-----------------|
+| Body text en cards | `text-gray-900` | `text-gray-400`, `text-gray-500` |
+| Texto secundario (meta, fecha) | `text-gray-600` | `text-gray-400` |
+| Placeholder | `text-gray-400` | (correcto) |
+| Texto sobre fondo `bg-[#27ae60]` | `text-white` con `font-medium` | `text-white/80` |
+| Border de tarjetas con datos | `border-gray-200` | `border-gray-100` (muy débil) |
+| Texto deshabilitado | `text-gray-400 opacity-70` | sólo `opacity-50` |
+
+Ratio mínimo en cualquier texto: **4.5:1**. Para botones y labels: **7:1**.
+
+---
+
+## motion/react (animaciones declarativas)
+
+Librería instalada: **`motion`** (sucesor de framer-motion, mismo API). Importar siempre desde `motion/react`:
+
+```tsx
+import { motion, AnimatePresence } from 'motion/react';
+```
+
+### Tokens de transición canónicos
+
+```ts
+// Entrada de elementos puntuales (cards, items, badges)
+{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }
+
+// Transición de pasos en wizard
+{ duration: 0.24, ease: 'easeOut' }
+
+// Reordenamiento de listas
+{ type: 'spring', stiffness: 320, damping: 28 }
+```
+
+### Patrón fade + slide (cards de lista)
+
+```tsx
+<motion.div
+  layout
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  exit={{ opacity: 0, y: -8 }}
+  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+/>
+```
+
+### Patrón cambio de step (wizard)
+
+```tsx
+<AnimatePresence mode="wait" initial={false}>
+  <motion.div
+    key={currentStep}
+    initial={{ opacity: 0, x: 24 }}
+    animate={{ opacity: 1, x: 0 }}
+    exit={{ opacity: 0, x: -24 }}
+    transition={{ duration: 0.24, ease: 'easeOut' }}
+  >
+    {/* contenido del step */}
+  </motion.div>
+</AnimatePresence>
+```
+
+### Reglas
+
+- Respetar `prefers-reduced-motion` (motion/react lo hace automáticamente si el usuario lo activa)
+- Nunca animar `width`/`height` — usar `scale`, `opacity`, `transform`
+- Stagger en listas: `transition={{ staggerChildren: 0.04 }}` en el contenedor
+
+---
+
+## Wizard / Stepper
+
+Patrón usado por `ActivityFormModal` (selección de tipo → detalles dinámicos).
+
+### Indicador de pasos (mobile)
+
+```tsx
+<div className="flex items-center justify-center gap-2 pb-3">
+  {steps.map((_, i) => (
+    <span
+      key={i}
+      className={cn(
+        'h-1.5 rounded-full transition-all duration-300',
+        i === current ? 'w-8 bg-[#27ae60]' : 'w-4 bg-gray-200',
+      )}
+    />
+  ))}
+</div>
+```
+
+### Botones de navegación
+
+- Botón "Volver": variant `outline`, ícono `ChevronLeft` izquierda, deshabilitado en step 0
+- Botón "Siguiente"/"Guardar": variant `default`, ícono `ChevronRight` derecha (excepto en último step que dice "Guardar")
+- En mobile ocupan 50% / 50% del ancho (regla "Two-button 50/50")
+
+---
+
+## Chip filters (filtros horizontales)
+
+Patrón usado en `/actividades` para filtrar por task_type.
+
+```tsx
+<div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
+  {chips.map((c) => (
+    <button
+      key={c.key}
+      type="button"
+      onClick={() => onSelect(c.key)}
+      className={cn(
+        'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium',
+        'transition-colors duration-150',
+        active === c.key
+          ? 'bg-[#27ae60] text-white shadow-sm'
+          : 'border border-gray-200 bg-white text-gray-700 hover:border-[#27ae60]/40 hover:text-[#27ae60]',
+      )}
+    >
+      {c.icon && <c.icon className="h-3.5 w-3.5" />}
+      {c.label}
+    </button>
+  ))}
+</div>
+```
+
+- Mobile: scroll horizontal con `overflow-x-auto` + `-mx-4 px-4` (sangría completa hasta el borde)
+- Desktop: wrap normal con `sm:flex-wrap sm:overflow-visible`
+- Touch target: `py-1.5` + `px-3.5` da ≥36px de alto; suficiente combinado con `pb-2` del contenedor
+
+---
+
+## Activity Cards (grid de actividades)
+
+```tsx
+<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  {activities.map((a) => (
+    <motion.button
+      key={a.id}
+      type="button"
+      onClick={() => onSelect(a)}
+      layout
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+      className="group flex cursor-pointer items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-[#27ae60]/40 hover:shadow-md active:scale-[0.98]"
+    >
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#27ae60]/10 text-[#27ae60]">
+        <TaskTypeIcon taskKey={a.taskType.key} className="h-5 w-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-gray-900">{a.taskType.label}</p>
+        <p className="mt-0.5 truncate text-xs text-gray-600">{a.plot.name}</p>
+        <p className="mt-1 text-xs text-gray-400">{formatDate(a.performedAt)}</p>
+      </div>
+    </motion.button>
+  ))}
+</div>
+```
+
+---
+
+## TaskTypeIcon (icono por tipo de actividad)
+
+Mapeo `ETaskTypeKey → icono lucide-react`. Componente único centralizado:
+
+| Task Type | Icon (lucide) | Color de fondo |
+|-----------|---------------|----------------|
+| `bundling` | `Package2` | `bg-amber-100 text-amber-700` |
+| `harvest` | `Sprout` | `bg-emerald-100 text-emerald-700` |
+| `pruning` | `Scissors` | `bg-rose-100 text-rose-700` |
+| `irrigation` | `Droplets` | `bg-sky-100 text-sky-700` |
+| `fertilization_organic` | `Leaf` | `bg-lime-100 text-lime-700` |
+| `pest_control_biological` | `Bug` | `bg-orange-100 text-orange-700` |
+| `measurement` | `Ruler` | `bg-violet-100 text-violet-700` |
+| `planting` | `TreePine` | `bg-green-100 text-green-700` |
+| `weeding` | `Scissors` | `bg-yellow-100 text-yellow-700` |
+| `mulching` | `Mountain` | `bg-stone-100 text-stone-700` |
+| `cover_crop_seeding` | `Wheat` | `bg-lime-100 text-lime-700` |
+| `soil_analysis` | `FlaskConical` | `bg-indigo-100 text-indigo-700` |
+
+> Por defecto sin combinación específica → `bg-gray-100 text-gray-700`.
+
+---
+
+## Dynamic EAV form (FieldTaskDetail renderer)
+
+Patrón usado por `ActivityFormModal` para renderizar campos derivados de `task_type_detail_schemas.value_type`:
+
+| `value_type` | Componente usado | Validación zod |
+|--------------|------------------|----------------|
+| `text` | `<Input type="text" />` | `customZ.string()` |
+| `numeric` | `<Input type="number" step="any" />` | `customZ.coerce.number()` |
+| `date` | `<Input type="date" />` | `customZ.string().regex(/^\d{4}-\d{2}-\d{2}$/)` |
+| `boolean` | `<CheckBoxInput />` | `customZ.boolean()` |
+| `enum` | `<Select options={enumOptions} />` (o `<NativeSelect>` si <4 opciones) | `customZ.enum([...enumOptions])` |
+
+> El badge "Opcional" aparece cuando `isRequired === false`.
+> Los campos siempre se ordenan por `sortOrder` ascendente.
+
+---
+
+## Convenciones específicas para MVP4 (Actividades)
+
+- **Rutas**: `/actividades` (no "/labores")
+- **Nombres de componentes**: prefijo `Activity*` (no `Labor*`, no `FieldTask*` en UI; el módulo interno sí se llama `field-tasks`)
+- **Toast de éxito**: incluye el `label` del task_type, no la key (`"Labor \"Enfunde\" registrada"`, no `"bundling registrado"`)
+- **Filtro inicial**: chip "Todas" siempre primero, luego task_types ordenados por uso esperado (bundling, irrigation, fertilization_organic, harvest, ...)

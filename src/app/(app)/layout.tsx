@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, Menu, X } from 'lucide-react';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { useConfirmModal } from '@/@common/hooks/useConfirmModal';
-import { AUTH_ROUTES, BUNDLING_ROUTES, COOPERATIVE_ROUTES, GAIA_ROUTES, PLOT_ROUTES, SECTOR_ROUTES, SETTINGS_ROUTES, USER_ROUTES } from '@/@common/constants/routes';
+import { ACTIVITY_ROUTES, AUTH_ROUTES, BUNDLING_ROUTES, COOPERATIVE_ROUTES, GAIA_ROUTES, PLOT_ROUTES, SECTOR_ROUTES, SETTINGS_ROUTES, USER_ROUTES } from '@/@common/constants/routes';
 import { ERole } from '@/@common/constants/roles';
 import { SessionExpiredModal } from '@/modules/auth/components/SessionExpiredModal';
 import { OfflineIndicator } from '@/@common/components/OfflineIndicator';
@@ -40,6 +40,12 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Enfundado',
     roles: [ERole.SUPERADMIN, ERole.ADMIN, ERole.MEMBER, ERole.BAGGER, ERole.HARVEST_CHIEF, ERole.CALIBRATOR],
     iconPath: 'M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z',
+  },
+  {
+    href: ACTIVITY_ROUTES.LIST,
+    label: 'Actividades',
+    roles: [ERole.SUPERADMIN, ERole.ADMIN, ERole.MEMBER, ERole.BAGGER, ERole.HARVEST_CHIEF, ERole.CALIBRATOR, ERole.INDEPENDENT_FARMER],
+    iconPath: 'M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z',
   },
   {
     href: COOPERATIVE_ROUTES.LIST,

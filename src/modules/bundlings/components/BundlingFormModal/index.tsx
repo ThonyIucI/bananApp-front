@@ -8,8 +8,9 @@ import {
   createBundlingSchema,
   type CreateBundlingFormValues,
 } from '../../schemas/create-bundling.schema';
-import { RIBBON_COLORS, RIBBON_COLOR_LABELS, RIBBON_COLOR_HEX } from '@/@common/constants/ribbon-colors';
+import { RIBBON_COLORS } from '@/@common/constants/ribbon-colors';
 import type { RibbonColor } from '@/@common/constants/ribbon-colors';
+import { RibbonColorPicker } from '@/@common/components/RibbonColorPicker';
 import { todayIso } from '@/@common/utils/date';
 import { useCreateBundling } from '../../hooks/useCreateBundling';
 import { useUpdateBundling } from '../../hooks/useUpdateBundling';
@@ -403,35 +404,18 @@ console.log('errors',errors);
             <>
               {!isMultiMode && (
                 <>
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Color de cinta
-                    </label>
-                    <div className="grid grid-cols-6 gap-1">
-                      {RIBBON_COLORS.map((color) => (
-                        <label key={color} className="cursor-pointer">
-                          <input
-                            type="radio"
-                            value={color}
-                            {...register('ribbonColorFree')}
-                            className="peer sr-only"
-                          />
-                          <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-transparent p-1 transition-colors peer-checked:border-[#27ae60] peer-checked:bg-[#27ae60]/5">
-                            <span
-                              className="h-6 w-6 rounded-full border border-black/10 shadow-sm"
-                              style={{ backgroundColor: RIBBON_COLOR_HEX[color as RibbonColor] }}
-                            />
-                            <span className="text-center text-[10px] font-medium text-gray-600">
-                              {RIBBON_COLOR_LABELS[color as RibbonColor]}
-                            </span>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
-                    {errors.ribbonColorFree && (
-                      <p className="mt-1 text-xs text-red-500">{errors.ribbonColorFree.message}</p>
+                  <Controller
+                    name="ribbonColorFree"
+                    control={control}
+                    render={({ field }) => (
+                      <RibbonColorPicker
+                        label="Color de cinta"
+                        value={(field.value as string) ?? ''}
+                        onChange={field.onChange}
+                        error={errors.ribbonColorFree?.message}
+                      />
                     )}
-                  </div>
+                  />
                   <div>
                     <label className="flex justify-between mb-1 text-sm font-medium text-gray-700">
                       Observaciones <Badge variant="secondary" className='text-sm'>Opcional</Badge>

@@ -1,4 +1,5 @@
 import { IOption } from '@/@common/types/IOption'
+import { Badge } from '@/components/ui/badge'
 import { cn } from "@/lib/utils"
 import React from 'react'
 import ReactSelect, { type Props as SelectProps } from 'react-select'
@@ -10,6 +11,7 @@ interface CustomSelectProps extends Omit<SelectProps<IOption, boolean>, 'classNa
     className?: string
     creatable?: boolean
     size?: 'sm' | 'md' | 'lg'
+    isOptional?: boolean
     onCreateOption?: (inputValue: string) => void
 }
 
@@ -20,6 +22,7 @@ export const Select = React.forwardRef<any, CustomSelectProps>(({
     className,
     creatable,
     size = 'md',
+    isOptional,
     onCreateOption,
     ...props
 }, ref) => {
@@ -28,8 +31,9 @@ export const Select = React.forwardRef<any, CustomSelectProps>(({
     return (
         <div className={cn('flex flex-col gap-1', className)}>
             {label && (
-                <label className="block text-sm font-medium text-gray-700">
-                    {label}
+                <label className="flex items-center justify-between text-sm font-medium text-gray-700">
+                    <span>{label}</span>
+                    {isOptional && <Badge variant="secondary" className='text-xs'>Opcional</Badge>}
                 </label>
             )}
             <Component

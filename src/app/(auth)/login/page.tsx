@@ -47,6 +47,7 @@ const LoginPage = () => {
   /** Email de la cuenta cuyo redirect a Google está en curso (single-click desde el picker). */
   const [redirectingEmail, setRedirectingEmail] = useState<string | null>(null);
   const { confirm, dialog } = useConfirmModal();
+console.log(users);
 
   const activeUser = useMemo<TLastUser | null>(() => {
     if (view === EView.PICKED && pickedEmail) {
