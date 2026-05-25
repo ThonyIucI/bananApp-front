@@ -1,7 +1,7 @@
 'use client';
 
 import { fromLatLon } from 'utm';
-import { MapPin, MountainSnow } from 'lucide-react';
+import { ExternalLink, MapPin, MountainSnow, Navigation } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 
@@ -15,6 +15,10 @@ interface CoordinatesDisplayProps {
 }
 
 const formatMeters = (n: number) => n.toFixed(2);
+
+/** Construye una URL de Google Maps que abre el pin exacto en navegador o app nativa. */
+const buildGoogleMapsUrl = (lat: number, lng: number): string =>
+  `https://www.google.com/maps?q=${lat},${lng}`;
 
 /**
  * Muestra coordenadas GPS con toggle entre UTM y Lat/Lon, y altitud si está disponible.
@@ -79,6 +83,19 @@ export const CoordinatesDisplay = ({ latitude, longitude, altitude, accuracy, }:
           </div>
         </div>
       )}
+
+      {/* Acción: abrir en Google Maps */}
+      <a
+        href={buildGoogleMapsUrl(latitude, longitude)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir ubicación en Google Maps en una nueva pestaña"
+        className="flex min-h-11 items-center justify-center gap-2 border-t border-gray-200 px-3 py-3 text-sm font-medium text-[#27ae60] transition-colors hover:bg-[#27ae60]/5 active:bg-[#27ae60]/10"
+      >
+        <Navigation className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+        <span>Abrir en Google Maps</span>
+        <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+      </a>
     </div>
   );
 };
