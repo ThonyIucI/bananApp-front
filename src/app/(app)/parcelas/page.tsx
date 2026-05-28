@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Plus, Pencil, Trash2, Map, Ruler, Users } from 'lucide-react';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
 import { useBoolean } from '@/@common/hooks/useBoolean';
 import { useListPlots } from '@/modules/plots/hooks/useListPlots';
 import { useDeletePlot } from '@/modules/plots/hooks/useDeletePlot';
 import { useGetPlot } from '@/modules/plots/hooks/useGetPlot';
+import { usePlotStats } from '@/modules/plots/hooks/usePlotStats';
 import { useListSectors } from '@/modules/sectors/hooks/useListSectors';
 import { useListUsers } from '@/modules/users/hooks/useListUsers';
 import { useListUserPlots } from '@/modules/users/hooks/useListUserPlots';
@@ -14,16 +15,24 @@ import { useConfirmModal } from '@/@common/hooks/useConfirmModal';
 import { PlotFormModal } from '@/modules/plots/components/PlotFormModal';
 import { PlotDetailPanel } from '@/modules/plots/components/PlotDetailPanel';
 import { RowActions } from '@/@common/components/RowActions';
+import { KpiCard } from '@/@common/components/KpiCard';
+import { Pagination } from '@/@common/components/Pagination';
 import type { PlotResponse } from '@/modules/plots/services/plot.service';
 import { Button } from '@/components/ui/button';
+
+const PAGE_SIZE_ADMIN = 20;
+const formatAreaHa = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 2 });
 
 /** Plot list page — admin and independent_farmer can create plots; member sees assigned plots (read-only). */
 const ParcelasPage = () => {
   const { user } = useAuthContext();
+  const isSuperadmin = !!user?.isSuperadmin;
+  // Superadmin agrega/lista sobre toda la base (sin cooperativa); admin se acota a la suya.
   const cooperativeId = user?.cooperatives?.[0]?.cooperativeId ?? '';
+  const effectiveCooperativeId = isSuperadmin ? undefined : cooperativeId;
   const userId = user?.id ?? '';
   const userRoles = user?.cooperatives?.[0]?.roles ?? [];
-  const isAdmin = user?.isSuperadmin || userRoles.includes('admin');
+  const isAdmin = isSuperadmin || userRoles.includes('admin');
   const isIndependentFarmer = user?.userRoles?.includes('independent_farmer') ?? false;
   const canCreatePlot = isAdmin || isIndependentFarmer;
 
@@ -31,6 +40,7 @@ const ParcelasPage = () => {
   const ListPlots = useListPlots();
   const ListSectors = useListSectors();
   const ListUsers = useListUsers();
+  const PlotStats = usePlotStats();
   const DeletePlot = useDeletePlot();
   const ListUserPlots = useListUserPlots();
   const GetPlot = useGetPlot();
@@ -40,31 +50,55 @@ const ParcelasPage = () => {
   const showDetailPanel = useBoolean();
 
   const plotList = ListPlots.data?.items ?? [];
+  const totalServerCount = ListPlots.data?.total ?? 0;
   const sectors = ListSectors.data ?? [];
   const users = ListUsers.data?.items ?? [];
 
   const [editTarget, setEditTarget] = useState<PlotResponse | undefined>();
   const [detail, setDetail] = useState<PlotResponse | null>(null);
   const [sectorFilter, setSectorFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   // ── Load data ────────────────────────────────────────────────────────────────
 
+  // Lista de parcelas (paginada para admin/superadmin; sin paginar para roles operativos).
   useEffect(() => {
     if (isIndependentFarmer) {
       ListPlots.handler({ ownerUserId: userId, limit: 100 });
       return;
     }
-    if (!cooperativeId) return;
+    if (!isSuperadmin && !cooperativeId) return;
     if (isAdmin) {
-      ListPlots.handler({ cooperativeId, limit: 100 });
-      ListSectors.handler(cooperativeId);
-      ListUsers.handler();
+      ListPlots.handler({
+        cooperativeId: effectiveCooperativeId,
+        sectorId: sectorFilter || undefined,
+        limit: PAGE_SIZE_ADMIN,
+        offset: (currentPage - 1) * PAGE_SIZE_ADMIN,
+      });
     } else {
       ListUserPlots.handler({ userId, cooperativeId });
-      ListSectors.handler(cooperativeId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cooperativeId, userId, isAdmin, isIndependentFarmer]);
+  }, [cooperativeId, userId, isAdmin, isIndependentFarmer, isSuperadmin, currentPage, sectorFilter]);
+
+  // Auxiliares (sectores, usuarios, KPIs) — cargan una vez por contexto, no por página.
+  useEffect(() => {
+    if (isIndependentFarmer) return;
+    if (!isSuperadmin && !cooperativeId) return;
+    if (isAdmin) {
+      ListUsers.handler();
+      PlotStats.handler({ cooperativeId: effectiveCooperativeId });
+      if (cooperativeId) ListSectors.handler(cooperativeId);
+    } else {
+      if (cooperativeId) ListSectors.handler(cooperativeId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cooperativeId, isAdmin, isIndependentFarmer, isSuperadmin]);
+
+  // Reset de página cuando cambia el filtro de sector.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [sectorFilter]);
 
   // ── Data normalization for member view ───────────────────────────────────────
 
@@ -105,8 +139,14 @@ const ParcelasPage = () => {
 
   // ── Handlers ─────────────────────────────────────────────────────────────────
 
+  const refreshAdminStats = () => {
+    if (!isAdmin) return;
+    PlotStats.handler({ cooperativeId: effectiveCooperativeId });
+  };
+
   const handleSaved = (p: PlotResponse) => {
     ListPlots.onUpsert(p);
+    refreshAdminStats();
     if (detail?.id === p.id){
       showDetailPanel.on()
       setDetail(p)
@@ -135,6 +175,7 @@ const ParcelasPage = () => {
     if (!ok) return;
     await DeletePlot.handler(p.id);
     ListPlots.onRemove(p.id);
+    refreshAdminStats();
     if (detail?.id === p.id) setDetail(null);
   };
 
@@ -154,7 +195,14 @@ const ParcelasPage = () => {
   ];
 
   const isLoading = isAdmin || isIndependentFarmer ? ListPlots.loading : ListUserPlots.loading;
-  const totalCount = filtered.length;
+  // Para admin la lista está paginada en server: usar el total del response, no `filtered.length`.
+  const totalCount = isAdmin ? totalServerCount : filtered.length;
+  const showPaginator = isAdmin && totalServerCount > PAGE_SIZE_ADMIN;
+
+  const kpiArea = useMemo(
+    () => formatAreaHa(PlotStats.data?.totalAreaHa ?? 0),
+    [PlotStats.data?.totalAreaHa],
+  );
 
   const emptyStateMessage = isAdmin
     ? { main: 'Ninguna parcela registrada', sub: 'Crea la primera usando el botón superior' }
@@ -166,7 +214,7 @@ const ParcelasPage = () => {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-900">Parcelas</h1>
@@ -185,6 +233,36 @@ const ParcelasPage = () => {
             </Button>
           )}
         </div>
+
+        {isAdmin && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <KpiCard
+              label="Parcelas registradas"
+              value={(PlotStats.data?.totalPlots ?? 0).toLocaleString('es-PE')}
+              icon={Map}
+              tone="primary"
+              loading={PlotStats.loading && !PlotStats.data}
+              hint={isSuperadmin ? 'Total en toda la plataforma' : 'En tu cooperativa'}
+            />
+            <KpiCard
+              label="Área total"
+              value={kpiArea}
+              unit="ha"
+              icon={Ruler}
+              tone="sky"
+              loading={PlotStats.loading && !PlotStats.data}
+              hint="Suma de todas las parcelas"
+            />
+            <KpiCard
+              label="Usuarios registrados"
+              value={(ListUsers.data?.total ?? 0).toLocaleString('es-PE')}
+              icon={Users}
+              tone="amber"
+              loading={ListUsers.loading && !ListUsers.data}
+              hint={isSuperadmin ? 'Total en toda la plataforma' : 'En tu cooperativa'}
+            />
+          </div>
+        )}
 
         {showSectorFilter && (
           <div className="flex flex-wrap gap-2">
@@ -288,6 +366,18 @@ const ParcelasPage = () => {
               </div>
             ))}
           </div>
+        )}
+{/* TODO: USAR COMPONENTE DE SHADCN O EVALUAR POR QUÉ ESTE ES MEJOR!! */}
+        {showPaginator && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={totalServerCount}
+            pageSize={PAGE_SIZE_ADMIN}
+            onPageChange={setCurrentPage}
+            itemLabel="parcela"
+            itemLabelPlural="parcelas"
+            disabled={ListPlots.loading}
+          />
         )}
 
         {canCreatePlot && (

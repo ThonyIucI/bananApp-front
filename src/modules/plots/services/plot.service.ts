@@ -117,6 +117,21 @@ export async function deletePlotRequest(id: string): Promise<void> {
   await apiClient.delete(`/plots/${id}`);
 }
 
+export interface PlotStatsResponse {
+  totalPlots: number;
+  totalAreaHa: number;
+}
+
+export interface PlotStatsFilters {
+  cooperativeId?: string;
+  ownerUserId?: string;
+  sectorId?: string;
+}
+
+/** Métricas agregadas para KPI cards (count + sum de hectáreas). */
+export const getPlotStatsRequest = (filters?: PlotStatsFilters) =>
+  apiClient.get<PlotStatsResponse>('/plots/stats', { params: filters });
+
 export interface CreateSubPlotPayload {
   name: string;
   areaHectares: number;
