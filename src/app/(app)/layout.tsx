@@ -14,6 +14,7 @@ import { PwaInstallBanner } from '@/@common/components/PwaInstallBanner';
 import SidebarSkeleton from '@/@common/components/SidebarSkeleton';
 import BottomNav from '@/@common/components/BottomNav';
 import AuthGuard from '@/@common/components/AuthGuard';
+import { SmoothScroll } from '@/@common/components/SmoothScroll';
 
 interface NavItem {
   href: string;
@@ -231,7 +232,11 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
             <span className="text-lg font-bold tracking-tight text-gray-900">GaIA</span>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-4 pb-24 md:p-6 md:pb-6">{children}</main>
+          <main className="flex flex-1 flex-col overflow-hidden">
+            <SmoothScroll className="flex-1 overflow-y-auto p-4 pb-24 md:p-6 md:pb-6">
+              {children}
+            </SmoothScroll>
+          </main>
         </div>
 
         <BottomNav />

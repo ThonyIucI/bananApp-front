@@ -1,11 +1,11 @@
 'use client';
 
 import useRequest from '@/@common/hooks/useRequest';
+import type { PaginatedResponse } from '@/@common/types/api.types';
 import {
   listFieldTasksRequest,
   type FieldTaskFilters,
   type FieldTaskResponse,
-  type ListFieldTasksResult,
 } from '../services/field-task.service';
 
 /**
@@ -15,7 +15,7 @@ import {
  */
 export const useListFieldTasks = () => {
   const { loading, data, handler, setData } = useRequest<
-    ListFieldTasksResult,
+    PaginatedResponse<FieldTaskResponse>,
     [plotId: string, filters?: FieldTaskFilters]
   >(false, async (plotId, filters) => {
     const { data } = await listFieldTasksRequest(plotId, filters);
@@ -24,17 +24,13 @@ export const useListFieldTasks = () => {
 
   const onUpsert = (item: FieldTaskResponse) => {
     setData((prev) => {
-      if (!prev) return { items: [item], total: 1 };
+      if (!prev) return { items: [item], total: 1, limit: 100, offset: 0 };
       const idx = prev.items.findIndex((x) => x.id === item.id);
       const items =
         idx >= 0
           ? prev.items.map((x) => (x.id === item.id ? item : x))
           : [item, ...prev.items];
-      return {
-        ...prev,
-        items,
-        total: idx >= 0 ? prev.total : prev.total + 1,
-      };
+      return { ...prev, items, total: idx >= 0 ? prev.total : prev.total + 1 };
     });
   };
 

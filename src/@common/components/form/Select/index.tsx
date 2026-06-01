@@ -40,12 +40,12 @@ export const Select = React.forwardRef<any, CustomSelectProps>(({
                 ref={ref}
                 classNames={{
                     control: ({ isFocused, isDisabled }) => cn(
-                        '!rounded-md !border !px-2 !py-0.5 !text-sm !shadow-none !min-h-[38px] !flex !items-center',
+                        '!rounded-md !border !px-2 !py-0.5 !text-sm !shadow-none !min-h-[44px] !flex !items-center',
                         isDisabled ? '!opacity-60 !cursor-not-allowed' : '!cursor-pointer',
                         isFocused ? '!border-[#27ae60] !ring-2 !ring-[#27ae60]/20' : 
                         '!border-gray-300 hover:!border-gray-400 focus:!border-[#27ae60] focus:!ring-2 focus:!ring-[#27ae60]/20 ',
                         error ? '!border-red-500' : '',
-                        size === 'sm' ? '!px-2 !min-h-[28px]' : '',
+                        size === 'sm' ? '!px-2 !min-h-[38px]' : '',
                         
                     ),
                     option: ({ isFocused, isSelected }) => cn(

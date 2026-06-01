@@ -24,8 +24,6 @@ export const ActivityList = ({
   activeId,
   onSelect,
 }: ActivityListProps) => {
-  console.log(activities);
-  
   if (loading && activities?.length === 0) {
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
