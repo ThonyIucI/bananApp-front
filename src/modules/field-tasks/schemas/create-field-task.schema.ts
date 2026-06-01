@@ -13,6 +13,7 @@ export interface ActivityFormValues {
   performedAt: string;
   performedByUserId: string;
   areaCoveredHa: string;
+  laborDays: string;
   cost: string;
   notes: string;
   details: Record<string, string | number | boolean | null>;
@@ -25,6 +26,7 @@ export const ACTIVITY_FORM_DEFAULT_VALUES: ActivityFormValues = {
   performedAt: '',
   performedByUserId: '',
   areaCoveredHa: '',
+  laborDays: '',
   cost: '',
   notes: '',
   details: {},
@@ -32,22 +34,20 @@ export const ACTIVITY_FORM_DEFAULT_VALUES: ActivityFormValues = {
 
 /**
  * Schema base que valida los campos comunes (parcela, fecha, ejecutor) sin importar el task_type.
- * La validación de `details` se hace dinámica vía `buildDetailsSchema` y se compone en superRefine.
+ * Todos los campos tienen el tipo que coincide exactamente con `ActivityFormValues`
+ * para que `zodResolver` infiera correctamente `Resolver<ActivityFormValues>`.
  */
-const baseActivitySchema = customZ.object({
+export const baseActivitySchema = customZ.object({
   plotId: customZ.uuid('Selecciona una parcela'),
-  subPlotId: customZ.string().optional().default(''),
-  taskTypeKey: customZ
-    .string()
-    .min(1, 'Selecciona un tipo de actividad'),
-  performedAt: customZ
-    .string()
-    .min(1, 'La fecha es requerida'),
+  subPlotId: customZ.string(),
+  taskTypeKey: customZ.string().min(1, 'Selecciona un tipo de actividad'),
+  performedAt: customZ.string().min(1, 'La fecha es requerida'),
   performedByUserId: customZ.uuid('Selecciona quién ejecutó la labor'),
-  areaCoveredHa: customZ.string().optional().default(''),
-  cost: customZ.string().optional().default(''),
-  notes: customZ.string().max(1000).optional().default(''),
-  details: customZ.record(customZ.string(), customZ.any()).default({}),
+  areaCoveredHa: customZ.string(),
+  laborDays: customZ.string(),
+  cost: customZ.string(),
+  notes: customZ.string().max(1000),
+  details: customZ.record(customZ.string(), customZ.any()),
 });
 
 /**
@@ -62,14 +62,9 @@ export const buildDetailsSchema = (detailSchemas: TaskTypeDetailSchemaResponse[]
     let field: customZ.ZodTypeAny;
     const widget = ds.validationRules?.widget;
 
-    // Widget de hora: TEXT con regex HH:MM (independiente del valueType base).
     if (widget === 'time') {
-      const timeField = customZ
-        .string()
-        .regex(/^\d{2}:\d{2}$/, 'Formato esperado HH:MM');
-      field = ds.isRequired
-        ? timeField.refine((v) => v.length > 0, 'Requerido')
-        : timeField.optional();
+      const timeField = customZ.string().regex(/^\d{2}:\d{2}$/, 'Formato esperado HH:MM');
+      field = ds.isRequired ? timeField.refine((v) => v.length > 0, 'Requerido') : timeField.optional();
       shape[ds.detailKey] = field;
       continue;
     }
@@ -100,13 +95,13 @@ export const buildDetailsSchema = (detailSchemas: TaskTypeDetailSchemaResponse[]
         break;
 
       case EDetailValueType.ENUM: {
-        const opts = (ds.enumOptions ?? []) as [string, ...string[]];
-        field = opts.length > 0 ? customZ.enum(opts) : customZ.string();
-        if (ds.isRequired) field = (field as customZ.ZodTypeAny).refine(
-          (v) => !!v,
-          'Selecciona una opción',
-        );
-        else field = field.optional();
+        const keys = ds.options.map((o) => o.key) as [string, ...string[]];
+        field = keys.length > 0 ? customZ.enum(keys) : customZ.string();
+        if (ds.isRequired) {
+          field = (field as customZ.ZodTypeAny).refine((v) => !!v, 'Selecciona una opción');
+        } else {
+          field = field.optional();
+        }
         break;
       }
 
@@ -131,10 +126,7 @@ export const buildActivitySchema = (detailSchemas: TaskTypeDetailSchemaResponse[
     const result = detailsSchema.safeParse(values.details);
     if (!result.success) {
       for (const issue of result.error.issues) {
-        ctx.addIssue({
-          ...issue,
-          path: ['details', ...issue.path],
-        });
+        ctx.addIssue({ ...issue, path: ['details', ...issue.path] });
       }
     }
   });

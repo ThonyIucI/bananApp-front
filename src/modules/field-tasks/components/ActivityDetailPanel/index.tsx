@@ -1,49 +1,56 @@
 'use client';
 
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, CheckCircle2, XCircle, Hash, Calendar, Type, List } from 'lucide-react';
 import { DetailPanel } from '@/@common/components/DetailPanel';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/@common/utils/date';
 import { cn } from '@/lib/utils';
-import {
-  TaskTypeIcon,
-  taskTypeBadgeClass,
-} from '../TaskTypeIcon';
-import type { FieldTaskResponse } from '../../services/field-task.service';
-import type { TaskTypeDetailSchemaResponse } from '../../services/task-type.service';
+import { EDetailValueType } from '@/@common/constants/task-types';
+import { TaskTypeIcon, taskTypeBadgeClass } from '../TaskTypeIcon';
+import type { FieldTaskResponse, FieldTaskDetailResponse } from '../../services/field-task.service';
 
 interface ActivityDetailPanelProps {
   activity: FieldTaskResponse | null;
   loading?: boolean;
-  /** detail_schemas del task_type para formatear las claves con su label legible. */
-  detailSchemas?: TaskTypeDetailSchemaResponse[];
   onClose: () => void;
   onEdit: (activity: FieldTaskResponse) => void;
   onDelete: (activity: FieldTaskResponse) => void;
 }
 
-/** Formatea un FieldTaskDetail a un string legible según los schemas conocidos. */
-const formatDetailValue = (
-  detail: FieldTaskResponse['details'][number],
-): string => {
-  if (detail.valueText !== null) return detail.valueText;
-  if (detail.valueNumeric !== null) return String(detail.valueNumeric);
-  if (detail.valueDate !== null) return formatDate(detail.valueDate);
-  if (detail.valueBoolean !== null) return detail.valueBoolean ? 'Sí' : 'No';
-  return '—';
+/**
+ * Formatea el valor de un FieldTaskDetail usando `valueType` como fuente de verdad.
+ * Devuelve `null` para valores ausentes (el caller decide el fallback visual).
+ */
+const formatDetailValue = (detail: FieldTaskDetailResponse): string | null => {
+  if (detail.value === null || detail.value === undefined) return null;
+  if (detail.optionLabel) return detail.optionLabel;
+
+  switch (detail.valueType) {
+    case EDetailValueType.DATE:
+      return typeof detail.value === 'string' ? formatDate(detail.value) : null;
+    case EDetailValueType.NUMERIC:
+      return typeof detail.value === 'number'
+        ? detail.value.toLocaleString('es', { maximumFractionDigits: 4 })
+        : String(detail.value);
+    case EDetailValueType.BOOLEAN:
+      return null; // handled separately as a badge
+    case EDetailValueType.ENUM:
+      return String(detail.value);
+    default:
+      return String(detail.value);
+  }
 };
 
-/** Resuelve el label legible de un detailKey usando los schemas conocidos del task_type. */
-const labelFor = (
-  detailKey: string,
-  schemas: TaskTypeDetailSchemaResponse[] = [],
-): string =>
-  schemas.find((s) => s.detailKey === detailKey)?.label ?? detailKey;
+const VALUE_TYPE_ICON: Record<string, React.ReactNode> = {
+  [EDetailValueType.DATE]: <Calendar className="h-3 w-3" />,
+  [EDetailValueType.NUMERIC]: <Hash className="h-3 w-3" />,
+  [EDetailValueType.TEXT]: <Type className="h-3 w-3" />,
+  [EDetailValueType.ENUM]: <List className="h-3 w-3" />,
+};
 
 export const ActivityDetailPanel = ({
   activity,
   loading,
-  detailSchemas = [],
   onClose,
   onEdit,
   onDelete,
@@ -84,15 +91,13 @@ export const ActivityDetailPanel = ({
     >
       {activity && (
         <div className="space-y-4">
-          <Header activity={activity} />
+          <ActivityHeader activity={activity} />
           <PlotMeta activity={activity} />
-          <DetailsList activity={activity} detailSchemas={detailSchemas} />
+          {activity.details.length > 0 && <DetailsList details={activity.details} />}
           {activity.notes && (
             <section className="rounded-2xl border border-gray-100 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Notas
-              </p>
-              <p className="mt-2 whitespace-pre-line text-sm text-gray-900">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Notas</p>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-900">
                 {activity.notes}
               </p>
             </section>
@@ -107,7 +112,7 @@ interface SectionProps {
   activity: FieldTaskResponse;
 }
 
-const Header = ({ activity }: SectionProps) => (
+const ActivityHeader = ({ activity }: SectionProps) => (
   <div className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
     <span
       className={cn(
@@ -118,61 +123,113 @@ const Header = ({ activity }: SectionProps) => (
       <TaskTypeIcon taskKey={activity.taskType.key} className="h-6 w-6" />
     </span>
     <div className="min-w-0 flex-1">
-      <p className="text-sm text-gray-500">Registrada por</p>
+      <p className="text-xs text-gray-500">Registrada por</p>
       <p className="truncate text-sm font-semibold text-gray-900">
         {activity.performedByUser.fullName}
       </p>
+      {activity.week != null && (
+        <span className="mt-1 inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+          Sem. {activity.week}
+        </span>
+      )}
     </div>
   </div>
 );
 
 const PlotMeta = ({ activity }: SectionProps) => (
   <section className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
-    <Row label="Parcela" value={activity.plot.name} />
-    {activity.subPlot && <Row label="Sub-parcela" value={activity.subPlot.name} />}
-    <Row label="Fecha" value={formatDate(activity.performedAt)} />
+    <MetaRow label="Parcela" value={activity.plot.name} />
+    {activity.subPlot && <MetaRow label="Sub-parcela" value={activity.subPlot.name} />}
+    <MetaRow label="Fecha" value={formatDate(activity.performedAt)} />
     {activity.areaCoveredHa !== null && (
-      <Row label="Área cubierta" value={`${activity.areaCoveredHa} ha`} />
+      <MetaRow label="Área cubierta" value={`${activity.areaCoveredHa} ha`} />
+    )}
+    {activity.laborDays !== null && (
+      <MetaRow label="Jornales" value={String(activity.laborDays)} />
     )}
     {activity.cost !== null && (
-      <Row label="Costo" value={`S/ ${activity.cost.toFixed(2)}`} />
+      <MetaRow label="Costo" value={`S/ ${Number(activity.cost).toFixed(2)}`} />
     )}
   </section>
 );
 
-interface DetailsListProps extends SectionProps {
-  detailSchemas: TaskTypeDetailSchemaResponse[];
-}
+const DetailsList = ({ details }: { details: FieldTaskDetailResponse[] }) => (
+  <section className="rounded-2xl border border-gray-100 bg-white">
+    <p className="border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Detalles
+    </p>
+    <div className="divide-y divide-gray-100">
+      {details.map((d) => (
+        <DetailRow key={d.detailKey} detail={d} />
+      ))}
+    </div>
+  </section>
+);
 
-const DetailsList = ({ activity, detailSchemas }: DetailsListProps) => {
-  if (activity.details.length === 0) return null;
-  return (
-    <section className="rounded-2xl border border-gray-100 bg-white">
-      <p className="border-b border-gray-100 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-        Detalles
-      </p>
-      <div className="divide-y divide-gray-100">
-        {activity.details.map((d) => (
-          <Row
-            key={d.id}
-            label={labelFor(d.detailKey, detailSchemas)}
-            value={formatDetailValue(d)}
-          />
-        ))}
+const DetailRow = ({ detail }: { detail: FieldTaskDetailResponse }) => {
+  const typeIcon = VALUE_TYPE_ICON[detail.valueType];
+
+  if (detail.value === null || detail.value === undefined) {
+    return (
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <LabelWithIcon label={detail.label} icon={typeIcon} />
+        <span className="text-sm text-gray-400">—</span>
       </div>
-    </section>
+    );
+  }
+
+  if (detail.valueType === EDetailValueType.BOOLEAN) {
+    const isTrue = Boolean(detail.value);
+    return (
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <LabelWithIcon label={detail.label} icon={typeIcon} />
+        <span
+          className={cn(
+            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium',
+            isTrue
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-gray-100 text-gray-500',
+          )}
+        >
+          {isTrue ? (
+            <CheckCircle2 className="h-3 w-3" />
+          ) : (
+            <XCircle className="h-3 w-3" />
+          )}
+          {isTrue ? 'Sí' : 'No'}
+        </span>
+      </div>
+    );
+  }
+
+  const formatted = formatDetailValue(detail) ?? '—';
+
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <LabelWithIcon label={detail.label} icon={typeIcon} />
+      <span
+        className={cn(
+          'max-w-[55%] wrap-break-word text-right text-sm text-gray-900',
+          detail.valueType === EDetailValueType.NUMERIC && 'tabular-nums',
+        )}
+      >
+        {formatted}
+      </span>
+    </div>
   );
 };
 
-interface RowProps {
-  label: string;
-  value: string;
-}
+const LabelWithIcon = ({ label, icon }: { label: string; icon?: React.ReactNode }) => (
+  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
+    {icon && <span className="text-gray-400">{icon}</span>}
+    {label}
+  </span>
+);
 
-const Row = ({ label, value }: RowProps) => (
+const MetaRow = ({ label, value }: { label: string; value: string }) => (
   <div className="flex items-center justify-between gap-4 px-4 py-3">
     <span className="text-xs font-medium text-gray-500">{label}</span>
-    <span className="truncate text-sm text-gray-900">{value}</span>
+    <span className="text-sm text-gray-900">{value}</span>
   </div>
 );
 

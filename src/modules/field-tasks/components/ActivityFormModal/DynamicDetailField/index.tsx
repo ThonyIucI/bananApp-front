@@ -77,7 +77,11 @@ export const DynamicDetailField = ({
 
   // ── Renderers por valueType (default) ────────────────────────────────────
   if (schema.valueType === EDetailValueType.ENUM) {
-    const opts: IOption[] = (schema.enumOptions ?? []).map((v) => ({ value: v, label: v }));
+    // Las options vienen del nuevo contrato: [{ key, label, sortOrder }]
+    const opts: IOption[] = [...schema.options]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((o) => ({ value: o.key, label: o.label }));
+
     return (
       <Controller
         name={name}
@@ -150,7 +154,7 @@ export const DynamicDetailField = ({
             isOptional={isOptional}
             type="number"
             step="any"
-            min={0}
+            min={schema.validationRules?.min ?? 0}
             placeholder="0"
             error={errorMsg}
             disabled={disabled}

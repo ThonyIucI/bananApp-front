@@ -76,6 +76,7 @@ export const PlotFormModal = ({
     handleSubmit,
     reset,
     setValue,
+    setFocus,
     control,
     formState: { errors, isDirty },
   } = useForm<PlotFormValues>({ defaultValues: PLOT_FORM_DEFAULT_VALUES });
@@ -193,6 +194,7 @@ export const PlotFormModal = ({
       <Modal
         open={open}
         onClose={tryClose}
+        onEntered={() => setFocus('name')}
         title={isEdit ? 'Editar parcela' : 'Nueva parcela'}
         footer={
           <div className="flex w-full sm:w-auto justify-end gap-2 px-1 pb-1">
@@ -229,7 +231,6 @@ export const PlotFormModal = ({
             <Input
               label="Nombre de la parcela"
               placeholder="Ingrese el nombre"
-              autoFocus
               error={errors.name?.message}
               {...register('name', { required: 'Campo requerido', minLength: { value: 2, message: 'Mínimo 2 caracteres' } })}
             />

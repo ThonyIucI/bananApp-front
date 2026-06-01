@@ -15,6 +15,7 @@ import { ActivityList } from '@/modules/field-tasks/components/ActivityList';
 import { ActivityDetailPanel } from '@/modules/field-tasks/components/ActivityDetailPanel';
 import { ActivityFormModal } from '@/modules/field-tasks/components/ActivityFormModal';
 import { Button } from '@/components/ui/button';
+import { BANANA_PRIMARY_TASK_TYPE_KEYS } from '@/@common/constants/task-types';
 import type { FieldTaskResponse } from '@/modules/field-tasks/services/field-task.service';
 import type { PlotResponse } from '@/modules/plots/services/plot.service';
 
@@ -42,9 +43,20 @@ const ActividadesPage = () => {
   const [editTarget, setEditTarget] = useState<FieldTaskResponse | undefined>();
   const [openDetailId, setOpenDetailId] = useState<string | null>(null);
 
-  const plots: Array<Pick<PlotResponse, 'id' | 'name'> & { cropType?: PlotResponse['cropType'] }> = useMemo(
-    () => (ListPlots.data?.items ?? []).map((p) => ({ id: p.id, name: p.name, cropType: p.cropType })),
+  const plots: Array<Pick<PlotResponse, 'id' | 'name' | 'areaHectares'> & { cropType?: PlotResponse['cropType'] }> = useMemo(
+    () => (ListPlots.data?.items ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      areaHectares: p.areaHectares,
+      cropType: p.cropType,
+    })),
     [ListPlots.data],
+  );
+
+  /** Task types filtrados a las labores principales de banano para los chips de filtro. */
+  const filteredTaskTypes = useMemo(
+    () => (ListTaskTypes.data ?? []).filter((tt) => BANANA_PRIMARY_TASK_TYPE_KEYS.includes(tt.key)),
+    [ListTaskTypes.data],
   );
 
   const selectedPlotId = plots[0]?.id ?? '';
@@ -143,7 +155,7 @@ const ActividadesPage = () => {
         ) : (
           <>
             <ActivityChipFilters
-              taskTypes={ListTaskTypes.data ?? []}
+              taskTypes={filteredTaskTypes}
               activeKey={activeFilter}
               onChange={setActiveFilter}
             />

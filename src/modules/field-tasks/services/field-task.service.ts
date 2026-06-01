@@ -1,5 +1,9 @@
 import { apiClient } from '@/lib/api/client';
 import type { TTaskTypeKey } from '@/@common/constants/task-types';
+import type { EDetailValueType } from '@/@common/constants/task-types';
+
+export type TDetailValueType = `${EDetailValueType}`;
+import type { PaginatedResponse } from '@/@common/types/api.types';
 
 export interface FieldTaskPlotRef {
   id: string;
@@ -22,24 +26,30 @@ export interface FieldTaskTaskTypeRef {
   label: string;
 }
 
+/** Detail EAV decodificado que devuelve el backend. */
 export interface FieldTaskDetailResponse {
-  id: string;
   detailKey: string;
-  valueText: string | null;
-  valueNumeric: number | null;
-  valueDate: string | null;
-  valueBoolean: boolean | null;
+  label: string;
+  valueType: TDetailValueType;
+  /** Valor ya decodificado de la columna `value` según `valueType`. */
+  value: string | number | boolean | null;
+  /** Solo para valueType=enum: label legible de la opción con ese key. */
+  optionLabel?: string | null;
 }
 
 export interface FieldTaskResponse {
   id: string;
   performedAt: string;
+  /** Semana ISO derivada del `performedAt` — calculada en el backend, no almacenada. */
+  week: number;
   areaCoveredHa: number | null;
   cost: number | null;
+  laborDays: number | null;
   notes: string | null;
   localUuid: string | null;
   syncedAt: string | null;
   createdAt: string;
+  updatedAt: string;
   plot: FieldTaskPlotRef;
   subPlot: FieldTaskSubPlotRef | null;
   taskType: FieldTaskTaskTypeRef;
@@ -57,12 +67,11 @@ export interface FieldTaskFilters {
   offset?: number;
 }
 
-export interface FieldTaskDetailPayload {
+/** Un campo EAV tal como lo envía el frontend al backend. */
+export interface FieldTaskDetailInput {
   detailKey: string;
-  valueText?: string | null;
-  valueNumeric?: number | null;
-  valueDate?: string | null;
-  valueBoolean?: boolean | null;
+  /** Valor JS; el backend valida y codifica según el `valueType` del schema. */
+  value: string | number | boolean | null;
 }
 
 export interface CreateFieldTaskPayload {
@@ -72,19 +81,13 @@ export interface CreateFieldTaskPayload {
   subPlotId?: string | null;
   areaCoveredHa?: number | null;
   cost?: number | null;
+  laborDays?: number | null;
   notes?: string | null;
   localUuid?: string | null;
-  details: FieldTaskDetailPayload[];
+  details: FieldTaskDetailInput[];
 }
 
-export interface UpdateFieldTaskPayload {
-  subPlotId?: string | null;
-  performedAt?: string;
-  areaCoveredHa?: number | null;
-  cost?: number | null;
-  notes?: string | null;
-  details?: FieldTaskDetailPayload[];
-}
+export type UpdateFieldTaskPayload = Partial<Omit<CreateFieldTaskPayload, 'taskTypeKey'>>;
 
 export interface ListFieldTasksResult {
   items: FieldTaskResponse[];
@@ -93,7 +96,7 @@ export interface ListFieldTasksResult {
 
 /** Listado de labores de una parcela. */
 export const listFieldTasksRequest = (plotId: string, filters?: FieldTaskFilters) =>
-  apiClient.get<ListFieldTasksResult>(`/plots/${plotId}/field-tasks`, {
+  apiClient.get<PaginatedResponse<FieldTaskResponse>>(`/plots/${plotId}/field-tasks`, {
     params: filters,
   });
 
@@ -102,18 +105,12 @@ export const getFieldTaskRequest = (id: string) =>
   apiClient.get<FieldTaskResponse>(`/field-tasks/${id}`);
 
 /** Crear labor en una parcela. */
-export const createFieldTaskRequest = (
-  plotId: string,
-  payload: CreateFieldTaskPayload,
-) =>
+export const createFieldTaskRequest = (plotId: string, payload: CreateFieldTaskPayload) =>
   apiClient.post<FieldTaskResponse>(`/plots/${plotId}/field-tasks`, payload);
 
 /** Actualizar una labor por id. */
-export const updateFieldTaskRequest = (
-  id: string,
-  payload: UpdateFieldTaskPayload,
-) => apiClient.patch<FieldTaskResponse>(`/field-tasks/${id}`, payload);
+export const updateFieldTaskRequest = (id: string, payload: UpdateFieldTaskPayload) =>
+  apiClient.patch<FieldTaskResponse>(`/field-tasks/${id}`, payload);
 
 /** Soft-delete de una labor por id. */
-export const deleteFieldTaskRequest = (id: string) =>
-  apiClient.delete<void>(`/field-tasks/${id}`);
+export const deleteFieldTaskRequest = (id: string) => apiClient.delete<void>(`/field-tasks/${id}`);
