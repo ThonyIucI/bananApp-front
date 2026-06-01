@@ -117,6 +117,7 @@ const ParcelasPage = () => {
       },
       ownerUser: { id: '', fullName: '—', email: '' },
       workerUser: null,
+      cropType: null,
       latitude: null,
       longitude: null,
       altitude: null,

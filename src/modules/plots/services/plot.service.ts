@@ -21,6 +21,13 @@ export interface PlotUserResponse {
   email: string;
 }
 
+export interface PlotCropTypeRef {
+  id: string;
+  key: string;
+  label: string;
+  lifecycleType: string;
+}
+
 export interface PlotResponse {
   id: string;
   name: string;
@@ -36,6 +43,7 @@ export interface PlotResponse {
   sector: PlotSectorResponse;
   ownerUser: PlotUserResponse;
   workerUser: PlotUserResponse | null;
+  cropType: PlotCropTypeRef | null;
   createdAt: string;
 }
 
@@ -60,6 +68,7 @@ export interface CreatePlotPayload {
   sectorId?: string;
   ownerUserId: string;
   workerUserId?: string;
+  cropTypeId?: string | null;
   areaHectares: number;
   cadastralCode?: string;
   latitude: number;
@@ -73,6 +82,7 @@ export interface UpdatePlotPayload {
   sectorId?: string;
   ownerUserId?: string;
   workerUserId?: string | null;
+  cropTypeId?: string | null;
   areaHectares?: number;
   cadastralCode?: string | null;
   latitude?: number;

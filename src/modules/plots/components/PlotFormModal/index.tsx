@@ -6,6 +6,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useCreatePlot } from '../../hooks/useCreatePlot';
 import { useUpdatePlot } from '../../hooks/useUpdatePlot';
 import { useGetPlot } from '../../hooks/useGetPlot';
+import { useListCropTypes } from '@/modules/crop-types/hooks/useListCropTypes';
 import { useBoolean } from '@/@common/hooks/useBoolean';
 import { useGeolocation, EGeolocationStatus } from '@/@common/hooks/useGeolocation';
 import { useAuthContext } from '@/modules/auth/context/auth.context';
@@ -51,6 +52,7 @@ export const PlotFormModal = ({
   const { handler: createPlot, loading: creating } = useCreatePlot();
   const { handler: updatePlot, loading: updating } = useUpdatePlot();
   const { handler: fetchFullPlot, loading: fetching } = useGetPlot();
+  const ListCropTypes = useListCropTypes();
   const { user } = useAuthContext();
   const Geo = useGeolocation();
   const showSubPlots = useBoolean();
@@ -64,11 +66,17 @@ export const PlotFormModal = ({
   const userOptions = useMemo(() =>
     users.map((u) => ({ value: u.id, label: u.fullName })), [users]);
 
+  const cropTypeOptions = useMemo(
+    () => (ListCropTypes.data ?? []).map((c) => ({ value: c.id, label: c.label })),
+    [ListCropTypes.data],
+  );
+
   const {
     register,
     handleSubmit,
     reset,
     setValue,
+    setFocus,
     control,
     formState: { errors, isDirty },
   } = useForm<PlotFormValues>({ defaultValues: PLOT_FORM_DEFAULT_VALUES });
@@ -81,6 +89,7 @@ export const PlotFormModal = ({
 
   useEffect(() => {
     if (!open) return;
+    if (!ListCropTypes.data && !ListCropTypes.loading) ListCropTypes.handler();
 
     const loadFormData = async () => {
       if (isEdit && plot?.id) {
@@ -95,6 +104,7 @@ export const PlotFormModal = ({
             sectorId: fullData.sector?.id,
             ownerUserId: fullData.ownerUser.id,
             workerUserId: fullData.workerUser?.id ?? '',
+            cropTypeId: fullData.cropType?.id ?? '',
             areaHectares: String(fullData.areaHectares),
             cadastralCode: fullData.cadastralCode ?? '',
             latitude: '',
@@ -120,6 +130,7 @@ export const PlotFormModal = ({
     };
 
     loadFormData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, plot?.id, reset]);
 
   useEffect(() => {
@@ -154,6 +165,7 @@ export const PlotFormModal = ({
       sectorId: v.sectorId || undefined,
       ownerUserId,
       workerUserId: v.workerUserId || (isEdit ? null : undefined),
+      cropTypeId: v.cropTypeId || (isEdit ? null : undefined),
       areaHectares: parseFloat(v.areaHectares),
       cadastralCode: v.cadastralCode.trim() || (isEdit ? null : undefined),
       subPlots: payloadSubPlots,
@@ -164,6 +176,7 @@ export const PlotFormModal = ({
       : await createPlot({
         ...commonData,
         workerUserId: commonData.workerUserId ?? undefined,
+        cropTypeId: commonData.cropTypeId ?? undefined,
         cadastralCode: commonData.cadastralCode ?? undefined,
         latitude: parseFloat(v.latitude),
         longitude: parseFloat(v.longitude),
@@ -181,6 +194,7 @@ export const PlotFormModal = ({
       <Modal
         open={open}
         onClose={tryClose}
+        onEntered={() => setFocus('name')}
         title={isEdit ? 'Editar parcela' : 'Nueva parcela'}
         footer={
           <div className="flex w-full sm:w-auto justify-end gap-2 px-1 pb-1">
@@ -217,7 +231,6 @@ export const PlotFormModal = ({
             <Input
               label="Nombre de la parcela"
               placeholder="Ingrese el nombre"
-              autoFocus
               error={errors.name?.message}
               {...register('name', { required: 'Campo requerido', minLength: { value: 2, message: 'Mínimo 2 caracteres' } })}
             />
@@ -233,6 +246,25 @@ export const PlotFormModal = ({
               })}
             />
           </div>
+
+          <Controller
+            name="cropTypeId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="Cultivo principal"
+                isOptional
+                isDisabled={isSaving || ListCropTypes.loading}
+                isLoading={ListCropTypes.loading}
+                isClearable
+                options={cropTypeOptions}
+                value={cropTypeOptions.find((o) => o.value === field.value) ?? null}
+                onChange={(opt) => field.onChange((opt as IOption | null)?.value ?? '')}
+                placeholder="Selecciona el cultivo (opcional)"
+                menuPortalTarget={typeof document !== 'undefined' ? document.getElementById('overlays') : undefined}
+              />
+            )}
+          />
 
           {!isEdit && (
             <>

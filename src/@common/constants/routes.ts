@@ -33,6 +33,10 @@ export const BUNDLING_ROUTES = {
   LIST: '/enfundado',
 } as const;
 
+export const ACTIVITY_ROUTES = {
+  LIST: '/actividades',
+} as const;
+
 export const GAIA_ROUTES = {
   CHAT: '/gaia',
 } as const;
