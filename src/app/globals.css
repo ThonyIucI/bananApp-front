@@ -122,13 +122,26 @@
   animation: banner-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+/* GaIA live mode — ambient green "nebula" gradient for the active-call header */
+@keyframes gaia-nebula {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.gaia-nebula {
+  background-image: linear-gradient(120deg, #064e3b, #15803d, #16a34a, #0d9488, #15803d);
+  background-size: 300% 300%;
+  animation: gaia-nebula 8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-modal-in,
   .animate-panel-in,
   .animate-message-in,
   .animate-fade-in,
   .animate-sheet-in,
-  .animate-banner-in {
+  .animate-banner-in,
+  .gaia-nebula {
     animation: none;
   }
 }

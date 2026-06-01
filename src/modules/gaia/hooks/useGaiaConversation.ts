@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
 import useRequest from '@/@common/hooks/useRequest';
+import { generateId } from '@/@common/utils/id';
 import { sendGaiaMessageRequest } from '../services/gaia.service';
 import { useSubmitGaiaFeedback } from './useSubmitGaiaFeedback';
 import { GAIA_PLAN_LIMITS, type TGaiaPlan } from '../constants';
@@ -75,7 +76,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free', userId: string) =>
 
   const send = useCallback(
     async (text: string, existingId?: string) => {
-      const id = existingId ?? crypto.randomUUID();
+      const id = existingId ?? generateId();
       sendingIdRef.current = id;
 
       const userMessage: ILocalGaiaMessage = { id, role: 'user', text, error: false };
@@ -96,7 +97,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free', userId: string) =>
           const { data } = await sendGaiaMessageRequest({ text, history: trimmedHistory });
 
           const assistantMessage: ILocalGaiaMessage = {
-            id: crypto.randomUUID(),
+            id: generateId(),
             role: 'assistant',
             text: data?.reply.text ?? '',
             queryId: data?.queryId ?? null,
@@ -121,7 +122,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free', userId: string) =>
             setMessages((prev) => [
               ...prev,
               {
-                id: crypto.randomUUID(),
+                id: generateId(),
                 role: 'assistant',
                 text: QUOTA_EXCEEDED_MESSAGE,
               },
@@ -165,7 +166,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free', userId: string) =>
   const appendCallSummary = useCallback(
     ({ transcript, durationSeconds }: { transcript: string; durationSeconds: number }) => {
       const summary: ILocalGaiaMessage = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         role: 'call-summary',
         text: transcript,
         callDuration: durationSeconds,

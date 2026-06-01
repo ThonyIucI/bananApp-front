@@ -1,9 +1,14 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { GaiaChat } from '@/modules/gaia/components/GaiaChat';
 
 export default function GaiaPage() {
+  const router = useRouter();
+
   return (
-    <div className="mx-auto flex h-[calc(100vh-7rem)] max-w-2xl flex-col md:h-[calc(100vh-3rem)]">
-      <GaiaChat plan="free" />
+    <div className="mx-auto flex h-full w-full max-w-2xl flex-col">
+      <GaiaChat plan="free" onBack={() => router.back()} />
     </div>
   );
 }

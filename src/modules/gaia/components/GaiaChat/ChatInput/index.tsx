@@ -3,15 +3,18 @@
 import { useState } from 'react';
 import { Send, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
   onSubmit: (text: string) => void;
   disabled: boolean;
 }
 
-/** Text input with send button. Enter submits (Shift+Enter = newline). Mic placeholder for QW1.3. */
+/** Text input with a dynamic right button: Send when text exists, Mic (disabled) when empty. */
 export const ChatInput = ({ onSubmit, disabled }: ChatInputProps) => {
   const [text, setText] = useState('');
+
+  const hasText = text.trim().length > 0;
 
   const handleSubmit = () => {
     const trimmed = text.trim();
@@ -37,39 +40,38 @@ export const ChatInput = ({ onSubmit, disabled }: ChatInputProps) => {
           disabled={disabled}
           placeholder="Escribe un mensaje..."
           rows={1}
-          className={[
-            'flex-1 resize-none rounded-xl border bg-gray-50 px-3 py-2.5 text-sm',
-            'placeholder:text-gray-400 outline-none transition-colors',
-            'max-h-32 min-h-[44px] overflow-y-auto',
+          className={cn(
+            'flex-1 resize-none rounded-2xl border bg-gray-50 px-4 py-3 text-base',
+            'placeholder:text-gray-500 outline-none transition-colors',
+            'max-h-32 min-h-12 overflow-y-auto',
             disabled
               ? 'cursor-not-allowed opacity-50'
-              : 'border-gray-200 focus:border-[#3BB25E] focus:bg-white focus:ring-2 focus:ring-[#3BB25E]/20',
-          ].join(' ')}
+              : 'border-gray-300 focus:border-[#3BB25E] focus:bg-white focus:ring-2 focus:ring-[#3BB25E]/30',
+          )}
           style={{ fieldSizing: 'content' } as React.CSSProperties}
         />
 
-        {/* Placeholder mic button — activates in QW1.3 */}
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          disabled
-          aria-label="Entrada de voz (disponible pronto)"
-          className="hidden shrink-0 cursor-not-allowed opacity-40 sm:flex"
-        >
-          <Mic className="h-4 w-4" />
-        </Button>
-
-        <Button
-          type="button"
-          onClick={handleSubmit}
-          disabled={disabled || !text.trim()}
-          aria-label="Enviar mensaje"
-          className="shrink-0 bg-[#3BB25E] hover:bg-[#2d9a4e] active:scale-[0.97] disabled:opacity-50"
-        >
-          <Send className="h-4 w-4" />
-          <span className="ml-1.5 sm:inline">Enviar</span>
-        </Button>
+        {hasText ? (
+          <Button
+            type="button"
+            onClick={handleSubmit}
+            disabled={disabled}
+            aria-label="Enviar mensaje"
+            className="size-12 shrink-0 rounded-full bg-[#3BB25E] text-white shadow-md hover:bg-[#2d9a4e]"
+          >
+            <Send className="size-6" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            disabled
+            aria-label="Entrada de voz (disponible pronto)"
+            title="Próximamente"
+            className="size-12 shrink-0 rounded-full bg-gray-200 text-gray-500"
+          >
+            <Mic className="size-6" />
+          </Button>
+        )}
       </div>
     </div>
   );

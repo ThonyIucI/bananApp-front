@@ -85,7 +85,7 @@ export const Modal = ({ open, onClose, title, children, footer, maxWidth = 'md',
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
         >
           <motion.div
-            className={`w-full rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${MAX_WIDTH_CLASS[maxWidth]}`}
+            className={`w-full rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-2xl sm:pb-0 ${MAX_WIDTH_CLASS[maxWidth]}`}
             initial={panelHidden}
             animate={panelVisible}
             exit={{ ...panelHidden, transition: exitTransition }}
@@ -108,7 +108,7 @@ export const Modal = ({ open, onClose, title, children, footer, maxWidth = 'md',
               </button>
             </div>
 
-            <div data-lenis-prevent className="max-h-[65vh] overflow-y-auto px-6 py-4">{children}</div>
+            <div data-lenis-prevent className="max-h-[65dvh] overflow-y-auto px-6 py-4">{children}</div>
 
             {footer && (
               <div className="flex justify-end gap-2 border-t border-gray-100 px-6 py-4

@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
-import { ThumbsUp, ThumbsDown, Volume2, VolumeX, RotateCcw, AlertCircle } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Volume2, VolumeX, RotateCcw, AlertCircle, Phone, Clock } from 'lucide-react';
 import { MarkdownText } from '@/@common/components/MarkdownText';
 import { splitIntoSegments } from '@/@common/tts/segments';
 import type { ILocalGaiaMessage } from '../../../hooks/useGaiaConversation';
@@ -14,9 +13,41 @@ interface MessageBubbleProps {
   tts?: ITtsControl;
 }
 
+/** Formatea duración en segundos como "X min Y seg" o "Y seg". */
+const formatDuration = (seconds: number): string => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return m > 0 ? `${m} min ${s} seg` : `${s} seg`;
+};
+
 /** Renders a single chat bubble. User messages align right, GaIA messages align left. */
 export const MessageBubble = ({ message, onRetry, onFeedback, tts }: MessageBubbleProps) => {
   const isUser = message.role === 'user';
+  const isCallSummary = message.role === 'call-summary';
+
+  if (isCallSummary) {
+    return (
+      <div className="flex justify-center">
+        <div className="w-full max-w-sm rounded-2xl bg-indigo-50 px-4 py-3 ring-1 ring-indigo-100">
+          <div className="mb-2 flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100">
+              <Phone className="h-3 w-3 text-indigo-500" />
+            </div>
+            <span className="text-xs font-semibold text-indigo-700">Llamada con GaIA</span>
+            {message.callDuration !== undefined && (
+              <span className="ml-auto flex items-center gap-1 text-xs text-indigo-400">
+                <Clock className="h-3 w-3" />
+                {formatDuration(message.callDuration)}
+              </span>
+            )}
+          </div>
+          {message.callTranscript && (
+            <p className="text-xs leading-relaxed text-indigo-600 opacity-80">{message.callTranscript}</p>
+          )}
+        </div>
+      </div>
+    );
+  }
   const hasError = !!message.error;
   const isAssistant = message.role === 'assistant';
   const reading = tts?.isReadingId(message.id) ?? false;
@@ -25,10 +56,7 @@ export const MessageBubble = ({ message, onRetry, onFeedback, tts }: MessageBubb
   const hasFeedback = !!message.feedback;
 
   // Memoize segments so the same split is shared by both MarkdownText and TTS calls
-  const segments = useMemo(
-    () => (isAssistant ? splitIntoSegments(message.text) : []),
-    [isAssistant, message.text],
-  );
+  const segments = isAssistant ? splitIntoSegments(message.text) : [];
 
   const activeSegmentIndex = reading ? (tts?.activeSegmentIndex ?? null) : null;
 

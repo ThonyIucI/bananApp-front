@@ -50,6 +50,12 @@ const BottomNav = () => {
   const pathname = usePathname();
   const { user, isInitialized } = useAuthContext();
 
+  // GaIA es una vista inmersiva a pantalla completa (estilo chat de red social):
+  // el bottom nav no debe aparecer ahí.
+  const isGaiaRoute =
+    pathname === GAIA_ROUTES.CHAT || pathname.startsWith(`${GAIA_ROUTES.CHAT}/`);
+  if (isGaiaRoute) return null;
+
   if (!isInitialized || !user) {
     return (
       <nav
