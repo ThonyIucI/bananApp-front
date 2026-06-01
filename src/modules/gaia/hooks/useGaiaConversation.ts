@@ -9,56 +9,54 @@ import { useSubmitGaiaFeedback } from './useSubmitGaiaFeedback';
 import { GAIA_PLAN_LIMITS, type TGaiaPlan } from '../constants';
 import type { IGaiaHistoryMessage } from '../services/gaia.service';
 
-const STORAGE_KEY = 'gaia_chat_v1';
+const buildStorageKey = (userId: string) => `gaia_chat_${userId}_v1`;
 
 const QUOTA_EXCEEDED_MESSAGE =
   'Has alcanzado tu límite diario de interacciones con GaIA. Actualiza tu plan para continuar.';
 
 export type TGaiaQueryFeedback = 'HELPFUL' | 'NOT_HELPFUL';
 
-/** Local message with optional error, queryId and feedback state. */
 export interface ILocalGaiaMessage {
   id: string;
-  role: IGaiaHistoryMessage['role'];
+  role: IGaiaHistoryMessage['role'] | 'call-summary';
   text: string;
-  /** ID of the analytics record in the backend — null if persistence failed (non-critical). */
   queryId?: string | null;
-  /** Explicit user feedback once submitted. */
   feedback?: TGaiaQueryFeedback;
-  /** True when the send failed and the message can be retried. */
   error?: boolean;
+  /** Solo para role === 'call-summary' */
+  callDuration?: number;
+  callTranscript?: string;
 }
 
-const readStorage = (): ILocalGaiaMessage[] => {
+const readStorage = (userId: string): ILocalGaiaMessage[] => {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(buildStorageKey(userId));
     return raw ? (JSON.parse(raw) as ILocalGaiaMessage[]) : [];
   } catch {
     return [];
   }
 };
 
-const writeStorage = (messages: ILocalGaiaMessage[]) => {
+const writeStorage = (userId: string, messages: ILocalGaiaMessage[]) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    localStorage.setItem(buildStorageKey(userId), JSON.stringify(messages));
   } catch {
     // Storage quota exceeded — not critical
   }
 };
 
-/** Builds the history array to send to the API (only clean sent messages). */
 const toApiHistory = (messages: ILocalGaiaMessage[]): IGaiaHistoryMessage[] =>
   messages
-    .filter((m) => !m.error)
-    .map(({ role, text }) => ({ role, text }));
+    .filter((m) => !m.error && (m.role === 'user' || m.role === 'assistant'))
+    .map(({ role, text }) => ({ role: role as IGaiaHistoryMessage['role'], text }));
 
 /**
- * Manages a GaIA conversation with local persistence, context trimming,
- * error state per message, retry support, and explicit feedback (👍/👎).
+ * Manages a GaIA conversation with local persistence scoped per userId,
+ * error state per message, retry support, feedback and call-summary support.
  */
-export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
-  const [messages, setMessages] = useState<ILocalGaiaMessage[]>(readStorage);
+export const useGaiaConversation = (plan: TGaiaPlan = 'free', userId: string) => {
+  const [messages, setMessages] = useState<ILocalGaiaMessage[]>(() => readStorage(userId));
   const [remaining, setRemaining] = useState<number | null>(null);
   const sendingIdRef = useRef<string | null>(null);
 
@@ -66,8 +64,8 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
   const SubmitFeedback = useSubmitGaiaFeedback();
 
   useEffect(() => {
-    writeStorage(messages);
-  }, [messages]);
+    writeStorage(userId, messages);
+  }, [userId, messages]);
 
   const updateMessage = useCallback((id: string, patch: Partial<ILocalGaiaMessage>) => {
     setMessages((prev) =>
@@ -91,7 +89,7 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
 
       await handleRequest(
         async () => {
-          const currentMessages = readStorage();
+          const currentMessages = readStorage(userId);
           const cleanHistory = toApiHistory(currentMessages.filter((m) => m.id !== id));
           const trimmedHistory = cleanHistory.slice(-contextLimit);
 
@@ -137,10 +135,9 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
         },
       );
     },
-    [plan, handleRequest, updateMessage],
+    [plan, userId, handleRequest, updateMessage],
   );
 
-  /** Retries a previously failed user message by its id. */
   const retry = useCallback(
     (messageId: string) => {
       const message = messages.find((m) => m.id === messageId);
@@ -150,10 +147,6 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
     [messages, send],
   );
 
-  /**
-   * Sends 👍/👎 feedback for an assistant message and persists the result locally.
-   * No-op if the message has no queryId or already has feedback.
-   */
   const submitFeedback = useCallback(
     async (messageId: string, helpful: boolean) => {
       const message = messages.find((m) => m.id === messageId);
@@ -168,11 +161,26 @@ export const useGaiaConversation = (plan: TGaiaPlan = 'free') => {
     [messages, SubmitFeedback, updateMessage],
   );
 
+  /** Agrega un mensaje especial de resumen de llamada al historial. */
+  const appendCallSummary = useCallback(
+    ({ transcript, durationSeconds }: { transcript: string; durationSeconds: number }) => {
+      const summary: ILocalGaiaMessage = {
+        id: crypto.randomUUID(),
+        role: 'call-summary',
+        text: transcript,
+        callDuration: durationSeconds,
+        callTranscript: transcript,
+      };
+      setMessages((prev) => [...prev, summary]);
+    },
+    [],
+  );
+
   const clearChat = useCallback(() => {
     setMessages([]);
     setRemaining(null);
-    localStorage.removeItem(STORAGE_KEY);
-  }, []);
+    localStorage.removeItem(buildStorageKey(userId));
+  }, [userId]);
 
-  return { messages, remaining, send, retry, submitFeedback, clearChat, loading };
+  return { messages, remaining, send, retry, submitFeedback, appendCallSummary, clearChat, loading };
 };
